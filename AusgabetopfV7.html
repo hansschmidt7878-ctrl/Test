@@ -316,14 +316,16 @@ function showToast(msg){
 
 function load(){
   try{
-    const r = localStorage.getItem('ausgabetopf-v2');
+    const own = localStorage.getItem('ausgabetopf-v7');
+    const r = own === null ? localStorage.getItem('ausgabetopf-v2') : own;
     if(r){ const p = JSON.parse(r); state = Object.assign(state, p); }
+    if(own === null) localStorage.setItem('ausgabetopf-v7', JSON.stringify(state));
   }catch(e){}
   renderTopf();
 }
 
 function save(){
-  try{ localStorage.setItem('ausgabetopf-v2', JSON.stringify(state)); }
+  try{ localStorage.setItem('ausgabetopf-v7', JSON.stringify(state)); }
   catch(e){ showToast('Speichern fehlgeschlagen'); }
 }
 
@@ -789,8 +791,8 @@ document.getElementById('dialogCancel').addEventListener('click', () => {
 });
 document.getElementById('dialogConfirm').addEventListener('click', () => {
   document.getElementById('dialogOverlay').classList.remove('show');
-  localStorage.removeItem('ausgabetopf-v2');
   state = {current:DEFAULT_LIMIT, lastLimit:DEFAULT_LIMIT, entries:[]};
+  save();
   renderTopf();
   renderVerlauf();
   showToast('Alle Daten gelöscht');
