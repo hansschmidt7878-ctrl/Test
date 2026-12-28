@@ -119,6 +119,19 @@ input::placeholder{color:#4a554e;}
 .dialog-confirm{background:var(--red);color:#fff;}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999;white-space:nowrap;}
 .toast.show{opacity:1;}
+.ausgabe-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.ausgabe-header .card-title{margin:0;}
+.zahlart-toggle{display:inline-flex;gap:2px;border:1px solid var(--border);border-radius:8px;padding:2px;flex-shrink:0;}
+.zahlart-btn{border:0;background:transparent;color:var(--muted);font:600 11px -apple-system,sans-serif;padding:7px 10px;border-radius:5px;cursor:pointer;}
+.zahlart-btn.active{background:var(--border);color:var(--paper);}
+.offen-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:14px;}
+.offen-row strong{font-family:var(--mono);color:var(--paper);font-size:14px;}
+.offen-row.has-open strong{color:#b89fd9;}
+.verlauf-offen{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.backup-info{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;}
+.backup-btns{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.backup-btns button{min-width:120px;}
+.backup-text{width:100%;margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--paper);font:12px var(--mono);resize:vertical;}
 </style>
 </head>
 <body>
@@ -141,13 +154,20 @@ input::placeholder{color:#4a554e;}
 <div class="page active" id="page-home">
   <div style="height:14px"></div>
   <div class="topf-card" id="topfCard">
-    <div class="topf-label">Ausgabetopf <span style="color:var(--green-light);font-size:0.8em" aria-label="Versionsstand">V7.1</span></div>
+    <div class="topf-label">Ausgabetopf <span style="color:var(--green-light);font-size:0.8em" aria-label="Versionsstand">V7.2</span></div>
     <div class="topf-betrag pos" id="betrag">€250,00</div>
     <div class="topf-sub" id="topfSub">von €250,00</div>
     <div class="bar"><div class="bar-fill" id="barFill" style="width:100%"></div></div>
+    <div class="offen-row" id="offenTopfRow"><span>Offene Erstattungen</span><strong id="offenTopf">€0,00</strong></div>
   </div>
   <div class="card">
-    <div class="card-title">Ausgabe eintragen</div>
+    <div class="ausgabe-header">
+      <div class="card-title">Ausgabe eintragen</div>
+      <div class="zahlart-toggle" role="group" aria-label="Zahlungsart">
+        <button type="button" class="zahlart-btn active" id="zahlKarte" aria-pressed="true" onclick="setZahlart('karte')">Karte</button>
+        <button type="button" class="zahlart-btn" id="zahlBar" aria-pressed="false" onclick="setZahlart('bar')">Bargeld</button>
+      </div>
+    </div>
     <div class="betrag-row">
       <input type="number" id="ausgabeInput" placeholder="0,00" inputmode="decimal" step="0.01" min="0">
     </div>
@@ -245,6 +265,7 @@ input::placeholder{color:#4a554e;}
   <div style="height:14px"></div>
   <div class="card">
     <div class="card-title">Alle Einträge</div>
+    <div class="offen-row verlauf-offen" id="offenVerlaufRow"><span>Offene Erstattungen</span><strong id="offenVerlauf">€0,00</strong></div>
     <div id="entries"></div>
   </div>
 </div>
@@ -252,6 +273,17 @@ input::placeholder{color:#4a554e;}
 <!-- EINSTELLUNGEN -->
 <div class="page" id="page-einstellungen">
   <div style="height:14px"></div>
+  <div class="card">
+    <div class="card-title">Datensicherung</div>
+    <p class="backup-info">Sichere deinen lokalen Kartenstand und alle Einträge inklusive Notizen. Nichts wird automatisch hochgeladen.</p>
+    <div class="backup-btns">
+      <button class="btn-ghost" id="backupDownload">Sicherung speichern</button>
+      <button class="btn-ghost" id="backupCopy">Daten kopieren</button>
+    </div>
+    <button class="btn-ghost" id="backupRestore" style="width:100%">Sicherung wiederherstellen</button>
+    <input type="file" id="backupFile" accept=".json,application/json" hidden>
+    <textarea class="backup-text" id="backupText" rows="6" readonly hidden aria-label="Sicherungsdaten zum Kopieren"></textarea>
+  </div>
   <div class="card">
     <div class="card-title">Daten</div>
     <button class="btn-danger" id="alleResetBtn">Alle Daten löschen</button>
@@ -277,6 +309,10 @@ input::placeholder{color:#4a554e;}
       <button id="editKatPrivat" onclick="setEditKat('privat')" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid #2e3830;background:#1a2d3a;color:#7ab8d9;font-size:13px;font-weight:600;cursor:pointer">👤 Privat</button>
       <button id="editKatFamilie" onclick="setEditKat('familie')" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid #2e3830;background:transparent;color:#7a8a7e;font-size:13px;font-weight:600;cursor:pointer">👨‍👩‍👧 Familie</button>
     </div>
+    <div class="zahlart-toggle" role="group" aria-label="Zahlungsart bearbeiten" style="margin-bottom:16px">
+      <button type="button" class="zahlart-btn" id="editZahlKarte" onclick="setEditZahlart('karte')">Karte</button>
+      <button type="button" class="zahlart-btn" id="editZahlBar" onclick="setEditZahlart('bar')">Bargeld</button>
+    </div>
     <div class="dialog-btns">
       <button class="dialog-cancel" id="editCancel">Abbrechen</button>
       <button class="dialog-confirm" id="editSave" style="background:#3f6e52">Speichern</button>
@@ -295,11 +331,13 @@ input::placeholder{color:#4a554e;}
   </div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const DEFAULT_LIMIT = 250;
 const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 let state = {current:DEFAULT_LIMIT, lastLimit:DEFAULT_LIMIT, entries:[]};
 let aktuelleKat = 'privat';
+let aktuelleZahlart = 'karte';
 let viewMonat = new Date(); viewMonat.setDate(1);
 let viewJahr = new Date().getFullYear();
 let chartRange = '1m';
@@ -307,6 +345,31 @@ let currentPage = 'home';
 
 function fmt(n){ return '€' + Math.abs(n).toFixed(2).replace('.',','); }
 function fmtShort(n){ return '€' + Math.abs(n).toFixed(0); }
+function istBar(e){ return e.zahlungsart === 'bar'; }
+function zahlartLabel(e){ return istBar(e) ? 'Bargeld' : 'Karte'; }
+function escapeText(value){
+  return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderOffeneErstattungen(){
+  const cents = state.entries.filter(e => e.type==='ausgabe' && e.kategorie==='familie' && !e.erstattet)
+    .reduce((sum,e) => sum + Math.round(e.amount*100), 0);
+  ['Topf','Verlauf'].forEach(id => {
+    document.getElementById('offen'+id).textContent = fmt(cents/100);
+    document.getElementById('offen'+id+'Row').classList.toggle('has-open', cents>0);
+  });
+}
+function zahlartButtons(karteId, barId, z){
+  [[karteId,'karte'],[barId,'bar']].forEach(([id,value])=>{
+    const button = document.getElementById(id);
+    button.classList.toggle('active',value===z);
+    button.setAttribute('aria-pressed',String(value===z));
+  });
+}
+function setZahlart(z){
+  aktuelleZahlart = z;
+  zahlartButtons('zahlKarte','zahlBar',z);
+  document.getElementById('ausgabeBtn').textContent = z==='bar' ? 'Eintragen' : 'Abziehen';
+}
 
 function showToast(msg){
   const t = document.getElementById('toast');
@@ -347,6 +410,7 @@ function renderTopf(){
   bf.style.width = pct + '%';
   bf.className = 'bar-fill' + (c <= 0 ? ' empty' : pct < 25 ? ' warn' : '');
   document.getElementById('topfCard').className = 'topf-card' + (c <= 0 ? ' empty' : pct < 25 ? ' warn' : '');
+  renderOffeneErstattungen();
 }
 
 function getAusgaben(){ return state.entries.filter(e => e.type === 'ausgabe'); }
@@ -578,8 +642,8 @@ function renderMonatDetail(){
         : '';
       return `<div class="entry" style="${e.erstattet?'opacity:0.5':''}">
         <div class="entry-left">
-          <div class="entry-title"><span>${e.note||'Ausgabe'}</span><span class="entry-kat ${kat}">${kat==='privat'?'👤 Privat':'👨‍👩‍👧 Familie'}</span></div>
-          <div class="entry-meta">${ds}</div>
+          <div class="entry-title"><span>${escapeText(e.note||'Ausgabe')}</span><span class="entry-kat ${kat}">${kat==='privat'?'👤 Privat':'👨‍👩‍👧 Familie'}</span></div>
+          <div class="entry-meta">${ds} · ${zahlartLabel(e)}</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px">
           ${erstattetBtn}
@@ -592,6 +656,7 @@ function renderMonatDetail(){
 
 // ── VERLAUF PAGE ────────────────────────────────────────────
 function renderVerlauf(){
+  renderOffeneErstattungen();
   const eintraege = state.entries.filter(e => e.type==='ausgabe'||e.type==='reset').slice().reverse();
   if(!eintraege.length){
     document.getElementById('entries').innerHTML = '<div class="empty-msg">Noch keine Einträge.</div>';
@@ -621,8 +686,8 @@ function renderVerlauf(){
       : '';
     return `<div class="entry" style="${e.erstattet?'opacity:0.5':''}">
       <div class="entry-left">
-        <div class="entry-title"><span>${e.note||'Ausgabe'}</span><span class="entry-kat ${kat}">${kat==='privat'?'👤 Privat':'👨‍👩‍👧 Familie'}</span></div>
-        <div class="entry-meta">${ds}</div>
+        <div class="entry-title"><span>${escapeText(e.note||'Ausgabe')}</span><span class="entry-kat ${kat}">${kat==='privat'?'👤 Privat':'👨‍👩‍👧 Familie'}</span></div>
+        <div class="entry-meta">${ds} · ${zahlartLabel(e)}</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         ${erstattetBtn}
@@ -637,6 +702,15 @@ function renderVerlauf(){
 // ── EDIT / DELETE ────────────────────────────────────────────
 let editIdx = -1;
 let editKat = 'privat';
+let editZahlart = 'karte';
+function setEditZahlart(z){
+  editZahlart = z;
+  zahlartButtons('editZahlKarte','editZahlBar',z);
+}
+// Only transactions after the most recent topf reset affect the current card balance.
+function imAktuellenTopf(idx){
+  return !state.entries.slice(idx+1).some(e=>e.type==='reset');
+}
 let deleteIdx = -1;
 
 function setEditKat(k){
@@ -654,6 +728,7 @@ function editEntry(idx){
   document.getElementById('editBetrag').value = e.amount.toFixed(2);
   document.getElementById('editNotiz').value = e.note || '';
   setEditKat(editKat);
+  setEditZahlart(istBar(e) ? 'bar' : 'karte');
   document.getElementById('editOverlay').classList.add('show');
 }
 
@@ -680,9 +755,12 @@ document.getElementById('editSave').addEventListener('click', () => {
   const val = parseFloat(document.getElementById('editBetrag').value);
   if(isNaN(val) || val <= 0){ showToast('Bitte gültigen Betrag eingeben'); return; }
   const e = state.entries[editIdx];
-  const oldAmt = e.amount;
-  // adjust topf: reverse old, apply new
-  state.current = state.current + oldAmt - val;
+  // Reverse the old card deduction and apply the new one; cash never changes the topf.
+  if(imAktuellenTopf(editIdx)){
+    state.current += (istBar(e) ? 0 : e.amount) - (editZahlart==='bar' ? 0 : val);
+  }
+  e.zahlungsart = editZahlart;
+  if(e.kategorie !== editKat) e.erstattet = false;
   e.amount = val;
   e.note = document.getElementById('editNotiz').value.trim();
   e.kategorie = editKat;
@@ -696,7 +774,7 @@ document.getElementById('deleteCancel').addEventListener('click', () => {
 });
 document.getElementById('deleteConfirm').addEventListener('click', () => {
   const e = state.entries[deleteIdx];
-  if(e.type === 'ausgabe') state.current += e.amount;
+  if(e.type === 'ausgabe' && !istBar(e) && imAktuellenTopf(deleteIdx)) state.current += e.amount;
   state.entries.splice(deleteIdx, 1);
   save(); renderTopf(); renderVerlauf();
   document.getElementById('deleteOverlay').classList.remove('show');
@@ -722,13 +800,15 @@ function showPage(name){
 document.getElementById('ausgabeBtn').addEventListener('click', () => {
   const val = parseFloat(document.getElementById('ausgabeInput').value);
   if(isNaN(val) || val <= 0){ showToast('Bitte Betrag eingeben'); return; }
-  if(val > state.current){ showToast('Nicht genug im Topf!'); return; }
-  state.current -= val;
-  state.entries.push({type:'ausgabe', amount:val, note:document.getElementById('ausgabeNotiz').value.trim(), kategorie:aktuelleKat, date:new Date().toISOString()});
+  const bar = aktuelleZahlart === 'bar';
+  if(!bar && val > state.current){ showToast('Nicht genug im Topf!'); return; }
+  if(!bar) state.current -= val;
+  state.entries.push({type:'ausgabe', amount:val, note:document.getElementById('ausgabeNotiz').value.trim(), kategorie:aktuelleKat, zahlungsart:aktuelleZahlart, date:new Date().toISOString()});
   document.getElementById('ausgabeInput').value = '';
   document.getElementById('ausgabeNotiz').value = '';
   save(); renderTopf();
-  showToast('−' + fmt(val) + ' abgezogen');
+  showToast(bar ? fmt(val) + ' Bargeld eingetragen' : '−' + fmt(val) + ' abgezogen');
+  setZahlart('karte');
 });
 
 document.getElementById('resetStandard').addEventListener('click', () => {
@@ -781,6 +861,64 @@ document.getElementById('rangeTabs').addEventListener('click', e => {
 
 document.querySelectorAll('.nav-tab').forEach(tab => {
   tab.addEventListener('click', () => showPage(tab.dataset.page));
+});
+
+// ── LOCAL BACKUP ────────────────────────────────────────────
+function backupData(){ return JSON.stringify(state, null, 2); }
+document.getElementById('backupDownload').addEventListener('click', () => {
+  const blob = new Blob([backupData()],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Ausgabetopf-V7-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 30000);
+});
+document.getElementById('backupCopy').addEventListener('click', async () => {
+  const data = backupData();
+  try{
+    await navigator.clipboard.writeText(data);
+    document.getElementById('backupText').hidden = true;
+    showToast('Sicherungsdaten kopiert');
+  }catch(e){
+    const t = document.getElementById('backupText');
+    t.value = data; t.hidden = false; t.focus(); t.select();
+    t.setSelectionRange(0,t.value.length);
+    let copied = false;
+    try{ copied = document.execCommand('copy'); }catch(e){}
+    showToast(copied ? 'Sicherungsdaten kopiert' : 'Text zum Kopieren ausgewählt');
+  }
+});
+function parseBackup(text){
+  const p = JSON.parse(text);
+  if(!p || !Number.isFinite(p.current) || !Number.isFinite(p.lastLimit) || p.lastLimit<=0 || !Array.isArray(p.entries)) throw Error('Ungültige Sicherung');
+  const entries = p.entries.map(e => {
+    if(!e || !['ausgabe','reset'].includes(e.type) || !Number.isFinite(e.amount) || e.amount<=0 ||
+       typeof e.date!=='string' || !Number.isFinite(Date.parse(e.date))) throw Error('Ungültiger Eintrag');
+    if(e.type==='reset'){
+      if(e.diff!==undefined && !Number.isFinite(e.diff)) throw Error('Ungültiger Reset');
+      return {type:'reset',amount:e.amount,date:e.date,...(e.diff!==undefined?{diff:e.diff}:{})};
+    }
+    if(e.note!==undefined && typeof e.note!=='string' || e.kategorie!==undefined && !['privat','familie'].includes(e.kategorie) ||
+       e.zahlungsart!==undefined && !['karte','bar'].includes(e.zahlungsart) ||
+       e.erstattet!==undefined && typeof e.erstattet!=='boolean') throw Error('Ungültige Ausgabe');
+    return {type:'ausgabe',amount:e.amount,note:e.note||'',kategorie:e.kategorie||'privat',zahlungsart:istBar(e)?'bar':'karte',date:e.date,erstattet:!!e.erstattet};
+  });
+  return {current:p.current,lastLimit:p.lastLimit,entries};
+}
+document.getElementById('backupRestore').addEventListener('click', () => document.getElementById('backupFile').click());
+document.getElementById('backupFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if(!file) return;
+  let backup;
+  try{ backup = parseBackup(await file.text()); }
+  catch(e){ showToast('Ungültige Sicherungsdatei'); return; }
+  if(!confirm('Diese Sicherung mit '+backup.entries.length+' Einträgen wiederherstellen? Deine aktuellen Daten werden ersetzt.')) return;
+  try{ localStorage.setItem('ausgabetopf-v7',JSON.stringify(backup)); }
+  catch(e){ showToast('Wiederherstellung fehlgeschlagen'); return; }
+  state = backup;
+  document.getElementById('backupText').hidden = true;
+  renderTopf(); renderVerlauf(); showToast('Sicherung wiederhergestellt');
 });
 
 document.getElementById('alleResetBtn').addEventListener('click', () => {
