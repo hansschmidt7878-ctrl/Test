@@ -131,6 +131,7 @@ input::placeholder{color:#4a554e;}
 .entry-kat.privat{background:#1a2d3a;color:#7ab8d9;}
 .entry-kat.familie{background:#2d1a3a;color:#b89fd9;}
 .entry-meta{font-size:11px;color:var(--muted);font-family:var(--mono);}
+.entry-balance{font-size:10px;color:var(--muted);margin-top:2px;font-family:var(--mono);}
 .entry-amt{font-family:var(--mono);font-weight:700;color:var(--red);font-size:15px;white-space:nowrap;margin-left:10px;}
 .empty-msg{color:var(--muted);font-size:13px;text-align:center;padding:20px 0;}
 
@@ -329,7 +330,7 @@ input::placeholder{color:#4a554e;}
     <button class="btn-danger" id="alleResetBtn">Alle Daten löschen</button>
   </div>
   <div style="text-align:center;margin-top:24px"><button class="btn-ghost" id="checkUpdate" style="font-size:12px;padding:8px 14px">Nach Updates suchen</button></div>
-  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.7</div>
+  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.8</div>
 </div>
 
 <div class="dialog-overlay" id="dialogOverlay">
@@ -760,8 +761,24 @@ function renderMonatDetail(){
 }
 
 // ── VERLAUF PAGE ────────────────────────────────────────────
+function historyBalances(entries,current){
+  const balances=new Array(entries.length);
+  let balance=current;
+  for(let i=entries.length-1;i>=0;i--){
+    const e=entries[i];
+    if(e.type==='reset'||e.type==='start'){
+      balances[i]=e.amount;
+      balance=e.type==='reset' && Number.isFinite(e.diff) ? e.amount-e.diff : null;
+    }else{
+      balances[i]=balance;
+      if(balance!==null && e.type==='ausgabe' && istTopfKarte(e)) balance+=e.amount;
+    }
+  }
+  return balances;
+}
 function renderVerlauf(){
   renderOffeneErstattungen();
+  const balances=historyBalances(state.entries,state.current);
   const eintraege = state.entries.filter(e => e.type==='ausgabe'||e.type==='reset'||e.type==='start').slice().reverse();
   if(!eintraege.length){
     document.getElementById('entries').innerHTML = '<div class="empty-msg">Noch keine Einträge.</div>';
@@ -769,6 +786,7 @@ function renderVerlauf(){
   }
   document.getElementById('entries').innerHTML = eintraege.map(e => {
     const idx = state.entries.indexOf(e);
+    const balanceLine=Number.isFinite(balances[idx]) ? `<div class="entry-balance">Topfstand: ${fmt(Math.round(balances[idx]*100)/100)}</div>` : "";
     const d = new Date(e.date);
     const ds = d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}) + ' · ' +
                d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -782,6 +800,7 @@ function renderVerlauf(){
         <div class="entry-left">
           <div class="entry-title"><span>Aufgefüllt auf ${fmt(e.amount)}${diffStr}</span><span class="entry-kat" style="background:#1a3a2d;color:#5e9474;">↺ Reset</span></div>
           <div class="entry-meta">${ds}${e.note ? ` · ${escapeText(e.note)}` : ""}</div>
+          ${balanceLine}
         </div>
         <div style="display:flex;align-items:center;gap:6px">
           <div class="entry-amt" style="color:var(--green-light)">${signedDiff}</div>
@@ -798,6 +817,7 @@ function renderVerlauf(){
       <div class="entry-left">
         <div class="entry-title"><span>${escapeText(e.note||'Ausgabe')}</span><span class="entry-kat ${kat}">${kat==='privat'?'👤 Privat':'👨‍👩‍👧 Familie'}</span></div>
         <div class="entry-meta">${ds} · ${zahlartLabel(e)}</div>
+        ${balanceLine}
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         ${erstattetBtn}
