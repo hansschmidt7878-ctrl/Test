@@ -328,7 +328,8 @@ input::placeholder{color:#4a554e;}
     <div class="card-title">Daten</div>
     <button class="btn-danger" id="alleResetBtn">Alle Daten löschen</button>
   </div>
-  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:24px" aria-label="Versionsstand">Ausgabetopf · V7.3.4</div>
+  <div style="text-align:center;margin-top:24px"><button class="btn-ghost" id="checkUpdate" style="font-size:12px;padding:8px 14px">Nach Updates suchen</button></div>
+  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.5</div>
 </div>
 
 <div class="dialog-overlay" id="dialogOverlay">
@@ -1054,6 +1055,48 @@ document.getElementById('dialogConfirm').addEventListener('click', () => {
 viewMonat = new Date(); viewMonat.setDate(1);
 viewJahr = new Date().getFullYear();
 load();
+
+let checkingUpdate = false;
+let lastUpdateCheck = 0;
+function versionParts(html){
+  const m = html.match(/aria-label="Versionsstand">Ausgabetopf · V(\d+\.\d+\.\d+)</);
+  return m ? m[1].split('.').map(Number) : null;
+}
+function newerVersion(remote, local){
+  for(let i=0;i<3;i++){ if(remote[i]!==local[i]) return remote[i]>local[i]; }
+  return false;
+}
+function updateSafe(){
+  return !document.querySelector('.dialog-overlay.show') &&
+    !Array.from(document.querySelectorAll('input:not([type=file]):not([type=hidden]), textarea:not([readonly])')).some(el=>el.value.trim() && el.offsetWidth && el.offsetHeight) &&
+    !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
+}
+async function checkForUpdate(manual=false){
+  if(checkingUpdate || (!manual && Date.now()-lastUpdateCheck<30000)) return;
+  checkingUpdate=true; lastUpdateCheck=Date.now();
+  const button=document.getElementById('checkUpdate');
+  button.disabled=true;
+  try{
+    const url=new URL(location.href);
+    url.search=''; url.hash=''; url.searchParams.set('_check',String(Date.now()));
+    const response=await fetch(url.href,{cache:'no-store',credentials:'same-origin'});
+    if(!response.ok) throw Error('HTTP');
+    const remote=versionParts(await response.text());
+    const local=versionParts(document.documentElement.outerHTML);
+    if(!remote || !local) throw Error('Version');
+    if(!newerVersion(remote,local)){if(manual)showToast('Du hast die aktuelle Version');return;}
+    if(!updateSafe()){showToast('Update verfügbar – Eingabe zuerst abschließen');return;}
+    url.search='';url.searchParams.set('v',remote.join('.'));url.searchParams.set('_update',String(Date.now()));
+    location.replace(url.href);
+  }catch(e){if(manual)showToast('Update-Prüfung derzeit nicht möglich');}
+  finally{checkingUpdate=false;button.disabled=false;}
+}
+document.getElementById('checkUpdate').addEventListener('click',()=>checkForUpdate(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdate();});
+window.addEventListener('pageshow',()=>checkForUpdate());
+window.addEventListener('online',()=>checkForUpdate());
+checkForUpdate();
+
 </script>
 </body>
 </html>
