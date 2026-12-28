@@ -233,6 +233,7 @@ input::placeholder{color:#4a554e;}
       <input type="number" id="customResetInput" placeholder="Anderer Betrag" inputmode="decimal" step="0.01" min="0">
       <button class="btn-custom-reset" id="customResetBtn">↺ Reset</button>
     </div>
+    <input id="resetNote" type="text" maxlength="250" placeholder="+ Notiz (optional)" aria-label="Notiz zum Zurücksetzen" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:4px 2px;background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;color:var(--muted);font-size:16px;line-height:1.15;">
   </div>
 </div>
 
@@ -327,7 +328,7 @@ input::placeholder{color:#4a554e;}
     <div class="card-title">Daten</div>
     <button class="btn-danger" id="alleResetBtn">Alle Daten löschen</button>
   </div>
-  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:24px" aria-label="Versionsstand">Ausgabetopf · V7.3.3</div>
+  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:24px" aria-label="Versionsstand">Ausgabetopf · V7.3.4</div>
 </div>
 
 <div class="dialog-overlay" id="dialogOverlay">
@@ -773,7 +774,7 @@ function renderVerlauf(){
       return `<div class="entry">
         <div class="entry-left">
           <div class="entry-title"><span>Aufgefüllt auf ${fmt(e.amount)}${diffStr}</span><span class="entry-kat" style="background:#1a3a2d;color:#5e9474;">↺ Reset</span></div>
-          <div class="entry-meta">${ds}</div>
+          <div class="entry-meta">${ds}${e.note ? ` · ${escapeText(e.note)}` : ""}</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px">
           <div class="entry-amt" style="color:var(--green-light)">+${e.diff ? fmt(e.diff).slice(1) : fmt(e.amount).slice(1)}</div>
@@ -912,10 +913,15 @@ document.getElementById('ausgabeBtn').addEventListener('click', () => {
   setZahlart('karte');
 });
 
+function takeResetNote(){
+  const field = document.getElementById('resetNote');
+  const note = field.value.trim(); field.value = '';
+  return note ? {note} : {};
+}
 document.getElementById('resetStandard').addEventListener('click', () => {
   if(state.current >= DEFAULT_LIMIT){ showToast('Topf ist bereits voll!'); return; }
   const diff = DEFAULT_LIMIT - state.current;
-  state.entries.push({type:'reset', amount:DEFAULT_LIMIT, diff:diff, date:new Date().toISOString()});
+  state.entries.push({type:'reset', amount:DEFAULT_LIMIT, diff:diff, date:new Date().toISOString(), ...takeResetNote()});
   state.current = DEFAULT_LIMIT; state.lastLimit = DEFAULT_LIMIT;
   save(); renderTopf();
   showToast('+' + fmt(diff).slice(1) + ' aufgefüllt → €250');
@@ -925,7 +931,7 @@ document.getElementById('customResetBtn').addEventListener('click', () => {
   const val = parseFloat(document.getElementById('customResetInput').value);
   if(isNaN(val) || val <= 0){ showToast('Bitte Betrag eingeben'); return; }
   const diff = val - state.current;
-  state.entries.push({type:'reset', amount:val, diff:diff, date:new Date().toISOString()});
+  state.entries.push({type:'reset', amount:val, diff:diff, date:new Date().toISOString(), ...takeResetNote()});
   state.current = val; state.lastLimit = val;
   document.getElementById('customResetInput').value = '';
   save(); renderTopf();
@@ -1005,7 +1011,8 @@ function parseBackup(text){
        typeof e.date!=='string' || !Number.isFinite(Date.parse(e.date))) throw Error('Ungültiger Eintrag');
     if(e.type==='reset'){
       if(e.diff!==undefined && !Number.isFinite(e.diff)) throw Error('Ungültiger Reset');
-      return {type:'reset',amount:e.amount,date:e.date,...(e.diff!==undefined?{diff:e.diff}:{})};
+      if(e.note!==undefined && typeof e.note!=='string') throw Error('Ungültige Reset-Notiz');
+      return {type:'reset',amount:e.amount,date:e.date,...(e.diff!==undefined?{diff:e.diff}:{}),...(e.note?{note:e.note}:{})};
     }
     if(e.note!==undefined && typeof e.note!=='string' || e.kategorie!==undefined && !['privat','familie'].includes(e.kategorie) ||
        e.zahlungsart!==undefined && !['karte','bar','andere-karte'].includes(e.zahlungsart) ||
