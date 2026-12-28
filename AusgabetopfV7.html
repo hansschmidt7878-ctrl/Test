@@ -124,6 +124,19 @@ input::placeholder{color:#4a554e;}
 .zahlart-toggle{display:inline-flex;gap:2px;border:1px solid var(--border);border-radius:8px;padding:2px;flex-shrink:0;}
 .zahlart-btn{border:0;background:transparent;color:var(--muted);font:600 11px -apple-system,sans-serif;padding:7px 10px;border-radius:5px;cursor:pointer;}
 .zahlart-btn.active{background:var(--border);color:var(--paper);}
+.zahlart-other{position:relative;}
+.zahlart-other summary{list-style:none;white-space:nowrap;display:flex;align-items:center;gap:4px;padding:7px 6px;font-size:10px;}
+.zahlart-other summary::-webkit-details-marker{display:none;}
+.zahlart-other summary::after{content:"▾";font-size:9px;color:var(--muted);}
+.zahlart-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:132px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:4px;z-index:20;box-shadow:0 6px 16px rgba(0,0,0,.35);}
+.zahlart-menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--paper);border:0;border-radius:5px;padding:11px 9px;font-size:12px;white-space:nowrap;cursor:pointer;}
+.zahlart-menu button:hover,.zahlart-menu button:focus-visible{background:var(--border);}
+@media(max-width:370px){
+  .ausgabe-header{gap:4px;}
+  .ausgabe-header .card-title{letter-spacing:.06em;font-size:10px;}
+  .ausgabe-header .zahlart-btn{padding-left:6px;padding-right:6px;}
+  .ausgabe-header .zahlart-other summary{font-size:9px;padding-left:4px;padding-right:4px;}
+}
 .offen-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:14px;}
 .offen-row strong{font-family:var(--mono);color:var(--paper);font-size:14px;}
 .offen-row.has-open strong{color:#b89fd9;}
@@ -154,7 +167,7 @@ input::placeholder{color:#4a554e;}
 <div class="page active" id="page-home">
   <div style="height:14px"></div>
   <div class="topf-card" id="topfCard">
-    <div class="topf-label">Ausgabetopf <span style="color:var(--green-light);font-size:0.8em" aria-label="Versionsstand">V7.2</span></div>
+    <div class="topf-label">Ausgabetopf <span style="color:var(--green-light);font-size:0.8em" aria-label="Versionsstand">V7.2.1</span></div>
     <div class="topf-betrag pos" id="betrag">€250,00</div>
     <div class="topf-sub" id="topfSub">von €250,00</div>
     <div class="bar"><div class="bar-fill" id="barFill" style="width:100%"></div></div>
@@ -165,7 +178,13 @@ input::placeholder{color:#4a554e;}
       <div class="card-title">Ausgabe eintragen</div>
       <div class="zahlart-toggle" role="group" aria-label="Zahlungsart">
         <button type="button" class="zahlart-btn active" id="zahlKarte" aria-pressed="true" onclick="setZahlart('karte')">Karte</button>
-        <button type="button" class="zahlart-btn" id="zahlBar" aria-pressed="false" onclick="setZahlart('bar')">Bargeld</button>
+        <details class="zahlart-other" id="zahlAndere">
+          <summary class="zahlart-btn" id="zahlAndereLabel" aria-label="Bargeld oder andere Karte auswählen"><span id="zahlAndereText">Bargeld / andere Karte</span></summary>
+          <div class="zahlart-menu">
+            <button type="button" onclick="setZahlart('bar')">Bargeld</button>
+            <button type="button" onclick="setZahlart('andere-karte')">Andere Karte</button>
+          </div>
+        </details>
       </div>
     </div>
     <div class="betrag-row">
@@ -311,7 +330,13 @@ input::placeholder{color:#4a554e;}
     </div>
     <div class="zahlart-toggle" role="group" aria-label="Zahlungsart bearbeiten" style="margin-bottom:16px">
       <button type="button" class="zahlart-btn" id="editZahlKarte" onclick="setEditZahlart('karte')">Karte</button>
-      <button type="button" class="zahlart-btn" id="editZahlBar" onclick="setEditZahlart('bar')">Bargeld</button>
+      <details class="zahlart-other" id="editZahlAndere">
+          <summary class="zahlart-btn" id="editZahlAndereLabel" aria-label="Bargeld oder andere Karte auswählen"><span id="editZahlAndereText">Bargeld / andere Karte</span></summary>
+          <div class="zahlart-menu">
+            <button type="button" onclick="setEditZahlart('bar')">Bargeld</button>
+            <button type="button" onclick="setEditZahlart('andere-karte')">Andere Karte</button>
+          </div>
+        </details>
     </div>
     <div class="dialog-btns">
       <button class="dialog-cancel" id="editCancel">Abbrechen</button>
@@ -345,8 +370,9 @@ let currentPage = 'home';
 
 function fmt(n){ return '€' + Math.abs(n).toFixed(2).replace('.',','); }
 function fmtShort(n){ return '€' + Math.abs(n).toFixed(0); }
-function istBar(e){ return e.zahlungsart === 'bar'; }
-function zahlartLabel(e){ return istBar(e) ? 'Bargeld' : 'Karte'; }
+function zahlart(e){ return ['bar','andere-karte'].includes(e.zahlungsart) ? e.zahlungsart : 'karte'; }
+function istTopfKarte(e){ return zahlart(e) === 'karte'; }
+function zahlartLabel(e){ return ({karte:'Karte',bar:'Bargeld','andere-karte':'Andere Karte'})[zahlart(e)]; }
 function escapeText(value){
   return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -358,17 +384,32 @@ function renderOffeneErstattungen(){
     document.getElementById('offen'+id+'Row').classList.toggle('has-open', cents>0);
   });
 }
-function zahlartButtons(karteId, barId, z){
-  [[karteId,'karte'],[barId,'bar']].forEach(([id,value])=>{
-    const button = document.getElementById(id);
-    button.classList.toggle('active',value===z);
-    button.setAttribute('aria-pressed',String(value===z));
-  });
+function zahlartButtons(prefix, z){
+  const karte = document.getElementById(prefix+'Karte');
+  karte.classList.toggle('active', z==='karte');
+  karte.setAttribute('aria-pressed',String(z==='karte'));
+  const other = document.getElementById(prefix+'Andere');
+  other.open = false;
+  const label = document.getElementById(prefix+'AndereLabel');
+  label.classList.toggle('active',z!=='karte');
+  const labelText = z==='karte' ? 'Bargeld / andere Karte' : zahlartLabel({zahlungsart:z});
+  document.getElementById(prefix+'AndereText').textContent = labelText;
+  label.setAttribute('aria-label', z==='karte' ? 'Bargeld oder andere Karte auswählen' : labelText + ' – Zahlungsart wechseln');
 }
+document.addEventListener('click', e => {
+  document.querySelectorAll('.zahlart-other[open]').forEach(menu => {
+    if(!menu.contains(e.target)) menu.open = false;
+  });
+});
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') document.querySelectorAll('.zahlart-other[open]').forEach(menu => {
+    menu.open=false; menu.querySelector('summary').focus();
+  });
+});
 function setZahlart(z){
   aktuelleZahlart = z;
-  zahlartButtons('zahlKarte','zahlBar',z);
-  document.getElementById('ausgabeBtn').textContent = z==='bar' ? 'Eintragen' : 'Abziehen';
+  zahlartButtons('zahl',z);
+  document.getElementById('ausgabeBtn').textContent = z==='karte' ? 'Abziehen' : 'Eintragen';
 }
 
 function showToast(msg){
@@ -705,7 +746,7 @@ let editKat = 'privat';
 let editZahlart = 'karte';
 function setEditZahlart(z){
   editZahlart = z;
-  zahlartButtons('editZahlKarte','editZahlBar',z);
+  zahlartButtons('editZahl',z);
 }
 // Only transactions after the most recent topf reset affect the current card balance.
 function imAktuellenTopf(idx){
@@ -728,7 +769,7 @@ function editEntry(idx){
   document.getElementById('editBetrag').value = e.amount.toFixed(2);
   document.getElementById('editNotiz').value = e.note || '';
   setEditKat(editKat);
-  setEditZahlart(istBar(e) ? 'bar' : 'karte');
+  setEditZahlart(zahlart(e));
   document.getElementById('editOverlay').classList.add('show');
 }
 
@@ -755,9 +796,9 @@ document.getElementById('editSave').addEventListener('click', () => {
   const val = parseFloat(document.getElementById('editBetrag').value);
   if(isNaN(val) || val <= 0){ showToast('Bitte gültigen Betrag eingeben'); return; }
   const e = state.entries[editIdx];
-  // Reverse the old card deduction and apply the new one; cash never changes the topf.
+  // Only payments from the main card affect the topf.
   if(imAktuellenTopf(editIdx)){
-    state.current += (istBar(e) ? 0 : e.amount) - (editZahlart==='bar' ? 0 : val);
+    state.current += (istTopfKarte(e) ? e.amount : 0) - (editZahlart==='karte' ? val : 0);
   }
   e.zahlungsart = editZahlart;
   if(e.kategorie !== editKat) e.erstattet = false;
@@ -774,7 +815,7 @@ document.getElementById('deleteCancel').addEventListener('click', () => {
 });
 document.getElementById('deleteConfirm').addEventListener('click', () => {
   const e = state.entries[deleteIdx];
-  if(e.type === 'ausgabe' && !istBar(e) && imAktuellenTopf(deleteIdx)) state.current += e.amount;
+  if(e.type === 'ausgabe' && istTopfKarte(e) && imAktuellenTopf(deleteIdx)) state.current += e.amount;
   state.entries.splice(deleteIdx, 1);
   save(); renderTopf(); renderVerlauf();
   document.getElementById('deleteOverlay').classList.remove('show');
@@ -800,14 +841,14 @@ function showPage(name){
 document.getElementById('ausgabeBtn').addEventListener('click', () => {
   const val = parseFloat(document.getElementById('ausgabeInput').value);
   if(isNaN(val) || val <= 0){ showToast('Bitte Betrag eingeben'); return; }
-  const bar = aktuelleZahlart === 'bar';
-  if(!bar && val > state.current){ showToast('Nicht genug im Topf!'); return; }
-  if(!bar) state.current -= val;
+  const topfKarte = aktuelleZahlart === 'karte';
+  if(topfKarte && val > state.current){ showToast('Nicht genug im Topf!'); return; }
+  if(topfKarte) state.current -= val;
   state.entries.push({type:'ausgabe', amount:val, note:document.getElementById('ausgabeNotiz').value.trim(), kategorie:aktuelleKat, zahlungsart:aktuelleZahlart, date:new Date().toISOString()});
   document.getElementById('ausgabeInput').value = '';
   document.getElementById('ausgabeNotiz').value = '';
   save(); renderTopf();
-  showToast(bar ? fmt(val) + ' Bargeld eingetragen' : '−' + fmt(val) + ' abgezogen');
+  showToast(topfKarte ? '−' + fmt(val) + ' abgezogen' : fmt(val) + ' · ' + zahlartLabel({zahlungsart:aktuelleZahlart}) + ' eingetragen');
   setZahlart('karte');
 });
 
@@ -900,9 +941,9 @@ function parseBackup(text){
       return {type:'reset',amount:e.amount,date:e.date,...(e.diff!==undefined?{diff:e.diff}:{})};
     }
     if(e.note!==undefined && typeof e.note!=='string' || e.kategorie!==undefined && !['privat','familie'].includes(e.kategorie) ||
-       e.zahlungsart!==undefined && !['karte','bar'].includes(e.zahlungsart) ||
+       e.zahlungsart!==undefined && !['karte','bar','andere-karte'].includes(e.zahlungsart) ||
        e.erstattet!==undefined && typeof e.erstattet!=='boolean') throw Error('Ungültige Ausgabe');
-    return {type:'ausgabe',amount:e.amount,note:e.note||'',kategorie:e.kategorie||'privat',zahlungsart:istBar(e)?'bar':'karte',date:e.date,erstattet:!!e.erstattet};
+    return {type:'ausgabe',amount:e.amount,note:e.note||'',kategorie:e.kategorie||'privat',zahlungsart:zahlart(e),date:e.date,erstattet:!!e.erstattet};
   });
   return {current:p.current,lastLimit:p.lastLimit,entries};
 }
