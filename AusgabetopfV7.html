@@ -329,7 +329,7 @@ input::placeholder{color:#4a554e;}
     <button class="btn-danger" id="alleResetBtn">Alle Daten löschen</button>
   </div>
   <div style="text-align:center;margin-top:24px"><button class="btn-ghost" id="checkUpdate" style="font-size:12px;padding:8px 14px">Nach Updates suchen</button></div>
-  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.5</div>
+  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.6</div>
 </div>
 
 <div class="dialog-overlay" id="dialogOverlay">
@@ -344,14 +344,14 @@ input::placeholder{color:#4a554e;}
 </div>
 <div class="dialog-overlay" id="editOverlay">
   <div class="dialog-box" style="text-align:left">
-    <h3 style="margin-bottom:14px">Eintrag bearbeiten</h3>
+    <h3 id="editTitle" style="margin-bottom:14px">Eintrag bearbeiten</h3>
     <input type="number" id="editBetrag" placeholder="Betrag (€)" inputmode="decimal" step="0.01" style="width:100%;background:#151918;border:1.5px solid #2e3830;color:#f0ece3;border-radius:10px;padding:11px 12px;font-size:16px;outline:none;margin-bottom:10px;font-family:monospace">
     <input type="text" id="editNotiz" placeholder="Notiz" style="width:100%;background:#151918;border:1.5px solid #2e3830;color:#f0ece3;border-radius:10px;padding:11px 12px;font-size:14px;outline:none;margin-bottom:10px;">
-    <div style="display:flex;gap:8px;margin-bottom:16px">
+    <div id="editCategoryRow" style="display:flex;gap:8px;margin-bottom:16px">
       <button id="editKatPrivat" onclick="setEditKat('privat')" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid #2e3830;background:#1a2d3a;color:#7ab8d9;font-size:13px;font-weight:600;cursor:pointer">👤 Privat</button>
       <button id="editKatFamilie" onclick="setEditKat('familie')" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid #2e3830;background:transparent;color:#7a8a7e;font-size:13px;font-weight:600;cursor:pointer">👨‍👩‍👧 Familie</button>
     </div>
-    <div class="zahlart-toggle" role="group" aria-label="Zahlungsart bearbeiten" style="margin-bottom:16px">
+    <div id="editPaymentRow" class="zahlart-toggle" role="group" aria-label="Zahlungsart bearbeiten" style="margin-bottom:16px">
       <button type="button" class="zahlart-btn" id="editZahlKarte" onclick="setEditZahlart('karte')">Karte</button>
       <details class="zahlart-other" id="editZahlAndere">
           <summary class="zahlart-btn" id="editZahlAndereLabel" aria-label="Bargeld oder andere Karte auswählen"><span id="editZahlAndereText">Bargeld / andere Karte</span></summary>
@@ -771,14 +771,16 @@ function renderVerlauf(){
     const ds = d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}) + ' · ' +
                d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
     if(e.type === 'reset'){
-      const diffStr = e.diff ? ' (+' + fmt(e.diff).slice(1) + ')' : '';
+      const signedDiff = Number.isFinite(e.diff) ? (e.diff<0?'−':'+') + fmt(Math.abs(e.diff)) : '—';
+      const diffStr = Number.isFinite(e.diff) ? ' (' + signedDiff + ')' : '';
       return `<div class="entry">
         <div class="entry-left">
           <div class="entry-title"><span>Aufgefüllt auf ${fmt(e.amount)}${diffStr}</span><span class="entry-kat" style="background:#1a3a2d;color:#5e9474;">↺ Reset</span></div>
           <div class="entry-meta">${ds}${e.note ? ` · ${escapeText(e.note)}` : ""}</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px">
-          <div class="entry-amt" style="color:var(--green-light)">+${e.diff ? fmt(e.diff).slice(1) : fmt(e.amount).slice(1)}</div>
+          <div class="entry-amt" style="color:var(--green-light)">${signedDiff}</div>
+          <button onclick="editEntry(${idx})" aria-label="Reset bearbeiten" style="background:none;border:none;color:#6b746e;font-size:14px;cursor:pointer;padding:0">✏️</button>
           <button onclick="deleteEntry(${idx})" style="background:none;border:none;color:#6b746e;font-size:16px;cursor:pointer;padding:0 0 0 4px">🗑</button>
         </div>
       </div>`;
@@ -815,6 +817,26 @@ function imAktuellenTopf(idx){
   return !state.entries.slice(idx+1).some(e=>e.type==='reset');
 }
 let deleteIdx = -1;
+// Balance immediately before a reset, using its recorded difference or earlier history.
+function resetDifference(idx){
+  const e=state.entries[idx];
+  if(Number.isFinite(e.diff)) return e.diff;
+  let balance=DEFAULT_LIMIT;
+  for(const item of state.entries.slice(0,idx)){
+    if(item.type==='reset') balance=item.amount;
+    else if(item.type==='ausgabe' && istTopfKarte(item)) balance-=item.amount;
+  }
+  return e.amount-balance;
+}
+function applyBalanceChange(idx,delta){
+  const next=state.entries.findIndex((e,i)=>i>idx && e.type==='reset');
+  if(next>=0) state.entries[next].diff=resetDifference(next)-delta;
+  else state.current+=delta;
+}
+function refreshLastLimit(){
+  const last=state.entries.slice().reverse().find(e=>e.type==='reset');
+  state.lastLimit=last?last.amount:DEFAULT_LIMIT;
+}
 
 function setEditKat(k){
   editKat = k;
@@ -827,6 +849,10 @@ function setEditKat(k){
 function editEntry(idx){
   editIdx = idx;
   const e = state.entries[idx];
+  const reset = e.type==='reset';
+  document.getElementById('editTitle').textContent = reset ? 'Reset bearbeiten' : 'Eintrag bearbeiten';
+  document.getElementById('editCategoryRow').style.display = reset ? 'none' : 'flex';
+  document.getElementById('editPaymentRow').style.display = reset ? 'none' : '';
   editKat = e.kategorie || 'privat';
   document.getElementById('editBetrag').value = e.amount.toFixed(2);
   document.getElementById('editNotiz').value = e.note || '';
@@ -858,10 +884,18 @@ document.getElementById('editSave').addEventListener('click', () => {
   const val = parseFloat(document.getElementById('editBetrag').value);
   if(isNaN(val) || val <= 0){ showToast('Bitte gültigen Betrag eingeben'); return; }
   const e = state.entries[editIdx];
-  // Only payments from the main card affect the topf.
-  if(imAktuellenTopf(editIdx)){
-    state.current += (istTopfKarte(e) ? e.amount : 0) - (editZahlart==='karte' ? val : 0);
+  if(e.type==='reset'){
+    const delta=val-e.amount;
+    applyBalanceChange(editIdx,delta);
+    e.diff=resetDifference(editIdx)+delta;
+    e.amount=val;
+    e.note=document.getElementById('editNotiz').value.trim();
+    refreshLastLimit();
+    save(); renderTopf(); renderVerlauf();
+    document.getElementById('editOverlay').classList.remove('show');
+    showToast('Reset aktualisiert'); return;
   }
+  applyBalanceChange(editIdx,(istTopfKarte(e) ? e.amount : 0) - (editZahlart==='karte' ? val : 0));
   e.zahlungsart = editZahlart;
   if(e.kategorie !== editKat) e.erstattet = false;
   e.amount = val;
@@ -877,8 +911,10 @@ document.getElementById('deleteCancel').addEventListener('click', () => {
 });
 document.getElementById('deleteConfirm').addEventListener('click', () => {
   const e = state.entries[deleteIdx];
-  if(e.type === 'ausgabe' && istTopfKarte(e) && imAktuellenTopf(deleteIdx)) state.current += e.amount;
+  if(e.type==='reset') applyBalanceChange(deleteIdx,-resetDifference(deleteIdx));
+  else if(e.type==='ausgabe' && istTopfKarte(e)) applyBalanceChange(deleteIdx,e.amount);
   state.entries.splice(deleteIdx, 1);
+  if(e.type==='reset') refreshLastLimit();
   save(); renderTopf(); renderVerlauf();
   document.getElementById('deleteOverlay').classList.remove('show');
   showToast('Eintrag gelöscht');
