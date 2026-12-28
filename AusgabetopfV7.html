@@ -58,43 +58,67 @@ input::placeholder{color:#4a554e;}
 .custom-row input:focus{border-color:var(--green-light);}
 .btn-custom-reset{padding:11px 14px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--paper);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
 
-.monat-nav{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
-.monat-nav button{background:var(--card);border:1.5px solid var(--border);color:var(--paper);border-radius:8px;padding:8px 14px;font-size:18px;cursor:pointer;line-height:1;}
-.monat-label{flex:1;text-align:center;font-weight:700;font-size:15px;background:var(--card);border-radius:10px;padding:10px;}
-
-.kat-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
-.kat-card{background:var(--card);border-radius:12px;padding:12px 10px;text-align:center;}
-.kat-name{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
-.kat-val{font-size:17px;font-weight:700;font-family:var(--mono);}
+.monat-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.monat-nav button,.jahres-year-nav button{background:var(--card);border:1px solid var(--border);color:var(--paper);border-radius:10px;min-width:40px;height:40px;font-size:23px;cursor:pointer;line-height:1;}
+.monat-label{flex:1;text-align:center;font-weight:700;font-size:16px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;}
+.kat-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px;}
+.kat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 10px 12px;min-width:0;}
+.kat-name{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.kat-val{font-size:clamp(13px,3.8vw,20px);font-weight:700;font-family:var(--mono);letter-spacing:-.045em;overflow-wrap:anywhere;}
 .kat-card.gesamt .kat-val{color:var(--paper);}
 .kat-card.privat .kat-val{color:#7ab8d9;}
 .kat-card.familie .kat-val{color:#b89fd9;}
-
-.range-tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;}
-.range-tab{padding:5px 9px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);background:var(--bg);border:1px solid var(--border);font-family:var(--mono);transition:all .1s;}
-.range-tab.active{background:var(--green);color:#fff;border-color:var(--green);}
-.svg-chart-wrap{width:100%;overflow:hidden;}
-.svg-chart-wrap svg{width:100%;display:block;}
-.y-axis-label{font-size:9px;fill:#7a8a7e;font-family:monospace;}
-.x-axis-label{font-size:9px;fill:#7a8a7e;font-family:monospace;text-anchor:middle;}
-.chart-legend{display:flex;gap:12px;margin-top:10px;}
-.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.kat-card.privat,.kat-card.familie{border-top:2px solid var(--blue);}
+.kat-card.familie{border-top-color:var(--purple);}
+.stats-chart-card{padding:18px 14px 14px;}
+.stats-chart-card .card-title{margin-bottom:12px;}
+.range-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:18px;}
+.range-tab{padding:9px 2px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);background:transparent;border:0;white-space:nowrap;transition:background .15s,color .15s;}
+.range-tab.active{background:var(--green);color:#fff;}
+.svg-chart-wrap{width:100%;min-width:0;}
+.chart-summary{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:8px;}
+.chart-period{font-size:12px;color:var(--muted);margin-bottom:3px;line-height:1.35;}
+.chart-total{font-weight:700;font-size:25px;line-height:1.2;letter-spacing:-.035em;font-variant-numeric:tabular-nums;}
+.chart-shell{display:flex;align-items:flex-start;width:100%;min-width:0;}
+.chart-y-axis{flex:0 0 52px;width:52px;display:block;}
+.chart-scroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--border) transparent;overscroll-behavior-x:contain;}
+.chart-plot{display:block;max-width:none;}
+.y-axis-label,.x-axis-label{font-size:10px;fill:var(--muted);font-family:-apple-system,sans-serif;font-variant-numeric:tabular-nums;}
+.x-axis-label{text-anchor:middle;}
+.chart-point{cursor:pointer;outline:none;}
+.chart-hit{fill:transparent;}
+.chart-point.chart-selected .chart-hit,.chart-point:focus-visible .chart-hit{fill:rgba(94,148,116,.15);}
+.chart-empty{height:205px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--muted);font-size:13px;}
+.chart-scroll-hint{margin:4px 0 0;text-align:right;font-size:10px;color:var(--muted);}
+.chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.legend-item{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--muted);flex-wrap:wrap;}
+.legend-item strong{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;color:var(--paper);margin-left:auto;}
 .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
-
-.jahres-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
-.jahres-year-nav{display:flex;align-items:center;gap:8px;}
-.jahres-year-nav button{background:var(--card);border:1.5px solid var(--border);color:var(--paper);border-radius:6px;padding:4px 10px;font-size:14px;cursor:pointer;}
-.jahres-year-label{font-size:13px;font-weight:700;font-family:var(--mono);}
-.jahres-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
-.monat-tile{background:var(--card);border-radius:12px;padding:12px 10px;cursor:pointer;border:1.5px solid transparent;transition:border-color .15s;}
-.monat-tile.aktiv{border-color:var(--green-light);}
-.mt-name{font-size:11px;color:var(--muted);margin-bottom:4px;}
-.mt-val{font-size:15px;font-weight:700;font-family:var(--mono);}
-.mt-sub{display:flex;gap:4px;margin-top:4px;}
-.mt-sub span{font-size:10px;font-family:var(--mono);}
+.jahres-header{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px;}
+.jahres-year-nav{display:flex;align-items:center;gap:10px;}
+.jahres-year-nav button{height:32px;min-width:32px;font-size:20px;border-radius:8px;}
+.jahres-year-label{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
+.jahres-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px;}
+.monat-tile{background:var(--card);border-radius:12px;padding:13px 10px;cursor:pointer;border:1px solid var(--border);transition:border-color .15s;width:100%;min-width:0;text-align:left;color:var(--paper);font-family:inherit;}
+.monat-tile.aktiv{border-color:var(--green-light);background:#23312a;}
+.mt-name{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;}
+.monat-tile.aktiv .mt-name{color:#a7c7b1;}
+.mt-val{font-size:clamp(13px,3.5vw,17px);font-weight:700;font-family:var(--mono);letter-spacing:-.045em;overflow-wrap:anywhere;}
+.mt-sub{display:flex;flex-direction:column;gap:3px;margin-top:7px;}
+.mt-sub span{font-size:10px;font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 .mt-sub .p{color:#7ab8d9;}.mt-sub .f{color:#b89fd9;}
-.mt-bar{height:3px;background:var(--border);border-radius:2px;margin-top:6px;overflow:hidden;}
-.mt-bar-fill{height:100%;background:var(--green);border-radius:2px;}
+.mt-bar{height:4px;display:flex;background:var(--border);border-radius:3px;margin-top:9px;overflow:hidden;}
+.mt-bar span{height:100%;display:block;}
+@media(min-width:620px){
+  .stats-chart-card{padding:20px;}
+  .kat-card{padding:16px;}
+  .jahres-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  .monat-tile{padding:15px;}
+  .mt-sub{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:6px;}
+}
+@media(min-width:1024px){
+  .jahres-grid{grid-template-columns:repeat(6,minmax(0,1fr));}
+}
 
 .entry{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
 .entry:last-child{border-bottom:none;}
@@ -167,7 +191,7 @@ input::placeholder{color:#4a554e;}
 <div class="page active" id="page-home">
   <div style="height:14px"></div>
   <div class="topf-card" id="topfCard">
-    <div class="topf-label">Ausgabetopf <span style="color:var(--green-light);font-size:0.8em" aria-label="Versionsstand">V7.2.1</span></div>
+    <div class="topf-label">Ausgabetopf <span style="color:var(--green-light);font-size:0.8em" aria-label="Versionsstand">V7.3</span></div>
     <div class="topf-betrag pos" id="betrag">€250,00</div>
     <div class="topf-sub" id="topfSub">von €250,00</div>
     <div class="bar"><div class="bar-fill" id="barFill" style="width:100%"></div></div>
@@ -219,24 +243,20 @@ input::placeholder{color:#4a554e;}
   </div>
   <div class="kat-cards">
     <div class="kat-card gesamt"><div class="kat-name">Gesamt</div><div class="kat-val" id="statGesamt">€0</div></div>
-    <div class="kat-card privat"><div class="kat-name">👤 Privat</div><div class="kat-val" id="statPrivat">€0</div></div>
-    <div class="kat-card familie"><div class="kat-name">👨‍👩‍👧 Familie</div><div class="kat-val" id="statFamilie">€0</div></div>
+    <div class="kat-card privat"><div class="kat-name">Privat</div><div class="kat-val" id="statPrivat">€0</div></div>
+    <div class="kat-card familie"><div class="kat-name">Familie</div><div class="kat-val" id="statFamilie">€0</div></div>
   </div>
-  <div class="card">
-    <div class="card-title" style="margin-bottom:10px">Diagramm</div>
+  <div class="card stats-chart-card">
+    <div class="card-title">Ausgabenverlauf</div>
     <div class="range-tabs" id="rangeTabs">
-      <div class="range-tab" data-range="7d">1W</div>
-      <div class="range-tab active" data-range="1m">1M</div>
-      <div class="range-tab" data-range="3m">3M</div>
-      <div class="range-tab" data-range="6m">6M</div>
-      <div class="range-tab" data-range="1y">1J</div>
-      <div class="range-tab" data-range="max">Max</div>
+      <button type="button" class="range-tab" data-range="7d" aria-pressed="false">1W</button>
+      <button type="button" class="range-tab active" data-range="1m" aria-pressed="true">1M</button>
+      <button type="button" class="range-tab" data-range="3m" aria-pressed="false">3M</button>
+      <button type="button" class="range-tab" data-range="6m" aria-pressed="false">6M</button>
+      <button type="button" class="range-tab" data-range="1y" aria-pressed="false">1J</button>
+      <button type="button" class="range-tab" data-range="max" aria-pressed="false">Max</button>
     </div>
     <div class="svg-chart-wrap" id="svgChartWrap"></div>
-    <div class="chart-legend">
-      <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Privat</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Familie</div>
-    </div>
   </div>
   <div>
     <div class="jahres-header">
@@ -261,16 +281,12 @@ input::placeholder{color:#4a554e;}
   </div>
   <div class="kat-cards">
     <div class="kat-card gesamt"><div class="kat-name">Gesamt</div><div class="kat-val" id="detailGesamt">€0</div></div>
-    <div class="kat-card privat"><div class="kat-name">👤 Privat</div><div class="kat-val" id="detailPrivat">€0</div></div>
-    <div class="kat-card familie"><div class="kat-name">👨‍👩‍👧 Familie</div><div class="kat-val" id="detailFamilie">€0</div></div>
+    <div class="kat-card privat"><div class="kat-name">Privat</div><div class="kat-val" id="detailPrivat">€0</div></div>
+    <div class="kat-card familie"><div class="kat-name">Familie</div><div class="kat-val" id="detailFamilie">€0</div></div>
   </div>
-  <div class="card">
-    <div class="card-title" style="margin-bottom:10px">Tagesverlauf</div>
+  <div class="card stats-chart-card">
+    <div class="card-title">Tagesverlauf</div>
     <div class="svg-chart-wrap" id="detailChartWrap"></div>
-    <div class="chart-legend">
-      <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Privat</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Familie</div>
-    </div>
   </div>
   <div class="card">
     <div class="card-title">Ausgaben dieses Monats</div>
@@ -464,174 +480,184 @@ function getMonatAusgaben(y, m){
 }
 
 // ── SVG CHART ──────────────────────────────────────────────
-function renderSvgChart(wrapId, data){
-  const wrap = document.getElementById(wrapId);
+function statAmounts(entries){
+  let privat=0, familie=0;
+  entries.forEach(e=>{
+    const cents=Math.round(e.amount*100);
+    if(e.kategorie==='familie') familie+=cents; else privat+=cents;
+  });
+  return {privat:privat/100,familie:familie/100,total:(privat+familie)/100};
+}
+function chartPoint(date,label,entries,monthly=false){
+  return {date,label,detail:monthly
+    ? MONATE[date.getMonth()]+' '+date.getFullYear()
+    : date.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}),
+    ...statAmounts(entries)};
+}
+function chartTotals(data){
+  return {privat:data.reduce((sum,d)=>sum+Math.round(d.privat*100),0)/100,
+    familie:data.reduce((sum,d)=>sum+Math.round(d.familie*100),0)/100,
+    total:data.reduce((sum,d)=>sum+Math.round(d.privat*100)+Math.round(d.familie*100),0)/100};
+}
+function chartTick(n){
+  if(n>=10000) return '€'+(n/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+'k';
+  return '€'+n.toLocaleString('de-DE',{maximumFractionDigits:2});
+}
+function chartScale(max){
+  const raw=Math.max(.01,max/4), power=Math.pow(10,Math.floor(Math.log10(raw)));
+  return Math.max(.01,Math.ceil(([1,2,2.5,5,10].find(v=>v*power>=raw-1e-10)||10)*power*100-1e-8)/100);
+}
+function chartPeriod(data,range){
+  if(!data.length) return 'Keine Ausgaben';
+  const first=data[0].date,last=data[data.length-1].date;
+  if(range==='1m') return MONATE[first.getMonth()]+' '+first.getFullYear();
+  if(range==='7d'){
+    const a=first.toLocaleDateString('de-DE',{day:'numeric',month:'short',...(first.getFullYear()!==last.getFullYear()?{year:'numeric'}:{})});
+    const b=last.toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
+    return a+' – '+b;
+  }
+  if(first.getFullYear()===last.getFullYear() && first.getMonth()===last.getMonth()) return MONATE[first.getMonth()]+' '+first.getFullYear();
+  const a=MONATE[first.getMonth()].slice(0,3)+(first.getFullYear()!==last.getFullYear()?' '+first.getFullYear():'');
+  return a+' – '+MONATE[last.getMonth()].slice(0,3)+' '+last.getFullYear();
+}
+function renderSvgChart(wrapId,data,period,monthly=false){
+  const wrap=document.getElementById(wrapId);
   if(!wrap) return;
-  if(!data.length || data.every(d => d.privat + d.familie === 0)){
-    wrap.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:30px 0;">Noch keine Daten</div>';
+  const totals=chartTotals(data);
+  const title='<div class="chart-summary"><div><div class="chart-period" data-chart-period>'+escapeText(period)+'</div><div class="chart-total" data-chart-total>'+fmt(totals.total)+'</div></div></div>';
+  const legend='<div class="chart-legend"><div class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>Privat <strong data-chart-privat>'+fmt(totals.privat)+'</strong></div><div class="legend-item"><span class="legend-dot" style="background:var(--purple)"></span>Familie <strong data-chart-familie>'+fmt(totals.familie)+'</strong></div></div>';
+  if(!data.length||totals.total===0){
+    wrap.innerHTML=title+'<div class="chart-empty">Keine Ausgaben in diesem Zeitraum</div>'+legend;
+    wrap.onclick=null;wrap.onkeydown=null;
     return;
   }
-  const W=320, H=160, padL=38, padB=24, padT=10, padR=8;
-  const chartW = W-padL-padR, chartH = H-padB-padT;
-  const maxVal = Math.max(...data.map(d => d.privat + d.familie));
-  const rawStep = maxVal / 4;
-  const mag = Math.pow(10, Math.floor(Math.log10(rawStep || 1)));
-  const niceStep = Math.ceil(rawStep / mag) * mag || 10;
-  const yMax = niceStep * 4;
-  const barGap = data.length > 20 ? 1 : data.length > 12 ? 2 : 3;
-  const barW = Math.max(2, (chartW - (data.length-1)*barGap) / data.length);
-
-  let svgBars='', svgLabels='', svgYLabels='', svgGrid='';
-
-  for(let i = 0; i <= 4; i++){
-    const val = niceStep * i;
-    const y = padT + chartH * (1 - val/yMax);
-    svgGrid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#2e3830" stroke-width="1"/>`;
-    svgYLabels += `<text class="y-axis-label" x="${padL-4}" y="${y+3}" text-anchor="end">${fmtShort(val)}</text>`;
+  // Real CSS-pixel dimensions. Width is based on the device, never on the active range.
+  const H=205,top=11,base=176,axisWidth=52,chartH=base-top;
+  const available=Math.max(150,(wrap.clientWidth||320)-axisWidth);
+  const barW=available>=560?14:available>=360?10:6;
+  const minSlot=barW+3;
+  const plotW=Math.ceil(Math.max(available,data.length*minSlot));
+  const step=Math.min(68,plotW/data.length);
+  const startX=(plotW-step*data.length)/2;
+  const tick=chartScale(Math.max(...data.map(d=>d.privat+d.familie)));
+  const yMax=tick*4;
+  let axis='',grid='',bars='',labels='';
+  for(let i=0;i<=4;i++){
+    const y=base-i*chartH/4;
+    axis+=`<text class="y-axis-label" x="46" y="${y+3}" text-anchor="end">${chartTick(tick*i)}</text>`;
+    grid+=`<line x1="0" y1="${y}" x2="${plotW}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
   }
-
-  // X-labels: every bar labeled, rotated if many
-  const rotate = data.length > 15;
-  const padBFinal = rotate ? 40 : 24;
-
-  data.forEach((d, i) => {
-    const x = padL + i * (barW + barGap);
-    const total = d.privat + d.familie;
-    const totalH = total > 0 ? (total / yMax) * chartH : 0;
-    const privatH = total > 0 ? (d.privat / total) * totalH : 0;
-    const familieH = totalH - privatH;
-    const baseY = padT + chartH;
-    if(familieH > 0) svgBars += `<rect x="${x}" y="${baseY-familieH}" width="${barW}" height="${familieH}" fill="#7a5fa5" rx="1"/>`;
-    if(privatH > 0)  svgBars += `<rect x="${x}" y="${baseY-totalH}"  width="${barW}" height="${privatH}"  fill="#4a7fa5" rx="1"/>`;
-    const cx = x + barW/2;
-    if(rotate){
-      svgLabels += `<text x="${cx}" y="${H-6}" transform="rotate(-55 ${cx} ${H-6})" text-anchor="end" font-size="8" fill="#7a8a7e" font-family="monospace">${d.label}</text>`;
-    } else {
-      svgLabels += `<text class="x-axis-label" x="${cx}" y="${H-4}">${d.label}</text>`;
+  const years=monthly&&data[0].date.getFullYear()!==data[data.length-1].date.getFullYear();
+  const labelSpace=years?49:monthly?36:24;
+  const stride=Math.max(1,Math.ceil(labelSpace/step));
+  const visible=new Set();
+  for(let i=0;i<data.length;i+=stride) visible.add(i);
+  if(data.length>1&&!visible.has(data.length-1)){
+    const last=[...visible].at(-1);
+    if((data.length-1-last)*step>=labelSpace) visible.add(data.length-1);
+    else if(last>0){visible.delete(last);visible.add(data.length-1);}
+  }
+  data.forEach((d,i)=>{
+    const cx=startX+step*(i+.5),x=cx-barW/2;
+    const total=d.privat+d.familie,pH=d.privat/yMax*chartH,fH=d.familie/yMax*chartH,h=pH+fH;
+    const aria=escapeText(d.detail+', Gesamt '+fmt(total)+', Privat '+fmt(d.privat)+', Familie '+fmt(d.familie));
+    const hitW=Math.min(step,68);
+    bars+=`<g class="chart-point" data-chart-point="${i}" role="button" tabindex="${total>0?0:-1}" aria-label="${aria}" aria-pressed="false">
+      <title>${aria}</title><rect class="chart-hit" x="${cx-hitW/2}" y="${top}" width="${hitW}" height="${chartH}" rx="4"/>`;
+    if(h>0){
+      const id=wrapId+'Bar'+i;
+      bars+=`<clipPath id="${id}"><rect x="${x}" y="${base-h}" width="${barW}" height="${h}" rx="${Math.min(3,barW/2,h/2)}"/></clipPath><g clip-path="url(#${id})">`;
+      if(pH>0)bars+=`<rect class="chart-bar" x="${x}" y="${base-pH}" width="${barW}" height="${pH}" fill="var(--blue)"/>`;
+      if(fH>0)bars+=`<rect class="chart-bar" x="${x}" y="${base-h}" width="${barW}" height="${fH}" fill="var(--purple)"/>`;
+      bars+='</g>';
+    }
+    bars+='</g>';
+    if(visible.has(i)){
+      const label=escapeText(d.label+(years?' '+String(d.date.getFullYear()).slice(-2):''));
+      labels+=`<text class="x-axis-label" x="${cx}" y="196">${label}</text>`;
     }
   });
-
-  const svgH = rotate ? 185 : H;
-  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${svgH}" xmlns="http://www.w3.org/2000/svg">${svgGrid}${svgBars}${svgYLabels}${svgLabels}</svg>`;
+  const overflowing=plotW>available+1;
+  wrap.innerHTML=title+`<div class="chart-shell"><svg class="chart-y-axis" width="${axisWidth}" height="${H}" viewBox="0 0 ${axisWidth} ${H}" aria-hidden="true">${axis}</svg><div class="chart-scroll"><svg class="chart-plot" width="${plotW}" height="${H}" viewBox="0 0 ${plotW} ${H}" aria-label="Ausgaben nach Privat und Familie">${grid}${bars}${labels}</svg></div></div>`+(overflowing?'<div class="chart-scroll-hint">Horizontal wischen für weitere Zeiträume</div>':'')+legend;
+  let selected=-1;
+  function select(index){
+    selected=selected===index?-1:index;
+    const value=selected===-1?totals:data[selected];
+    const label=selected===-1?period:data[selected].detail;
+    wrap.querySelector('[data-chart-period]').textContent=label;
+    wrap.querySelector('[data-chart-total]').textContent=fmt(value.privat+value.familie);
+    wrap.querySelector('[data-chart-privat]').textContent=fmt(value.privat);
+    wrap.querySelector('[data-chart-familie]').textContent=fmt(value.familie);
+    wrap.querySelectorAll('[data-chart-point]').forEach(g=>{
+      const active=Number(g.dataset.chartPoint)===selected;
+      g.classList.toggle('chart-selected',active);g.setAttribute('aria-pressed',String(active));
+    });
+  }
+  wrap.onclick=e=>{const g=e.target.closest('[data-chart-point]');if(g)select(Number(g.dataset.chartPoint));};
+  wrap.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-chart-point]');if(g){e.preventDefault();select(Number(g.dataset.chartPoint));}}};
+  if(overflowing&&monthly){
+    const scroller=wrap.querySelector('.chart-scroll');
+    if(scroller)scroller.scrollLeft=plotW;
+  }
 }
 
 // ── STATISTIK PAGE ──────────────────────────────────────────
 function renderStatistik(){
-  const y = viewMonat.getFullYear(), m = viewMonat.getMonth();
-  document.getElementById('monatLabel').textContent = MONATE[m] + ' ' + y;
-  document.getElementById('jahresLabel').textContent = viewJahr;
-
-  const monatE = getMonatAusgaben(y, m);
-  const g = monatE.reduce((a,b) => a+b.amount, 0);
-  const p = monatE.filter(e => e.kategorie==='privat').reduce((a,b) => a+b.amount, 0);
-  const f = monatE.filter(e => e.kategorie==='familie').reduce((a,b) => a+b.amount, 0);
-  document.getElementById('statGesamt').textContent = fmtShort(g);
-  document.getElementById('statPrivat').textContent  = fmtShort(p);
-  document.getElementById('statFamilie').textContent = fmtShort(f);
-
+  const y=viewMonat.getFullYear(),m=viewMonat.getMonth();
+  document.getElementById('monatLabel').textContent=MONATE[m]+' '+y;
+  const {total,privat,familie}=statAmounts(getMonatAusgaben(y,m));
+  document.getElementById('statGesamt').textContent=fmt(total);
+  document.getElementById('statPrivat').textContent=fmt(privat);
+  document.getElementById('statFamilie').textContent=fmt(familie);
   renderMainChart();
   renderJahresGrid();
 }
-
-function getMainChartData(){
-  const now = new Date();
-  const ausgaben = getAusgaben();
-
-  // Helper: all days in a date range
-  function dayRange(start, end){
-    const data = [];
-    for(let d = new Date(start); d <= end; d.setDate(d.getDate()+1)){
-      const ds = d.toDateString();
-      const de = ausgaben.filter(e => new Date(e.date).toDateString() === ds);
-      data.push({
-        label: String(d.getDate()),
-        privat:  de.filter(e=>e.kategorie==='privat').reduce((a,b)=>a+b.amount,0),
-        familie: de.filter(e=>e.kategorie==='familie').reduce((a,b)=>a+b.amount,0),
-      });
-    }
-    return data;
-  }
-
-  if(chartRange === '7d'){
-    const start = new Date(now); start.setDate(start.getDate()-6); start.setHours(0,0,0,0);
-    return Array.from({length:7}, (_, i) => {
-      const d = new Date(start); d.setDate(d.getDate()+i);
-      const ds = d.toDateString();
-      const de = ausgaben.filter(e => new Date(e.date).toDateString() === ds);
-      return {
-        label: d.toLocaleDateString('de-DE',{weekday:'short'}),
-        privat:  de.filter(e=>e.kategorie==='privat').reduce((a,b)=>a+b.amount,0),
-        familie: de.filter(e=>e.kategorie==='familie').reduce((a,b)=>a+b.amount,0),
-      };
-    });
-  }
-
-  if(chartRange === '1m'){
-    const y = viewMonat.getFullYear(), m = viewMonat.getMonth();
-    const start = new Date(y, m, 1);
-    const end = new Date(y, m+1, 0); // last day of month
-    const useEnd = end < now ? end : now;
-    const ents = getMonatAusgaben(y, m);
-    const daysInMonth = new Date(y, m+1, 0).getDate();
-    return Array.from({length: daysInMonth}, (_, i) => {
-      const day = i+1;
-      if(day > useEnd.getDate() && m === now.getMonth() && y === now.getFullYear()){
-        return {label: String(day), privat:0, familie:0};
-      }
-      const de = ents.filter(e => new Date(e.date).getDate() === day);
-      return {
-        label: String(day),
-        privat:  de.filter(e=>e.kategorie==='privat').reduce((a,b)=>a+b.amount,0),
-        familie: de.filter(e=>e.kategorie==='familie').reduce((a,b)=>a+b.amount,0),
-      };
-    });
-  }
-
-  // 3M, 6M, 1J, Max → one bar per month, every month labeled
-  let months = chartRange === '3m' ? 3 : chartRange === '6m' ? 6 : chartRange === '1y' ? 12 : 3;
-  if(chartRange === 'max'){
-    if(!ausgaben.length) return [];
-    const oldest = new Date(ausgaben.reduce((a,b)=>a.date<b.date?a:b).date);
-    const mn = (now.getFullYear()-oldest.getFullYear())*12 + (now.getMonth()-oldest.getMonth()) + 1;
-    months = Math.max(mn, 1);
-  }
-  return Array.from({length:months}, (_, i) => {
-    const d = new Date(now.getFullYear(), now.getMonth()-(months-1-i), 1);
-    const cy = d.getFullYear(), cm = d.getMonth();
-    const ents = getMonatAusgaben(cy, cm);
-    return {
-      label: MONATE[cm].slice(0,3),
-      privat:  ents.filter(e=>e.kategorie==='privat').reduce((a,b)=>a+b.amount,0),
-      familie: ents.filter(e=>e.kategorie==='familie').reduce((a,b)=>a+b.amount,0),
-    };
+function dailyChartData(y,m){
+  const ents=getMonatAusgaben(y,m);
+  const days=new Date(y,m+1,0).getDate();
+  return Array.from({length:days},(_,i)=>{
+    const d=new Date(y,m,i+1);
+    return chartPoint(d,String(i+1),ents.filter(e=>new Date(e.date).getDate()===i+1));
   });
 }
-
-function renderMainChart(){
-  renderSvgChart('svgChartWrap', getMainChartData());
+function getMainChartData(){
+  const now=new Date(),ausgaben=getAusgaben();
+  if(chartRange==='7d'){
+    const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);
+    return Array.from({length:7},(_,i)=>{
+      const d=new Date(start);d.setDate(d.getDate()+i);
+      return chartPoint(d,d.toLocaleDateString('de-DE',{weekday:'short'}),ausgaben.filter(e=>new Date(e.date).toDateString()===d.toDateString()));
+    });
+  }
+  if(chartRange==='1m') return dailyChartData(viewMonat.getFullYear(),viewMonat.getMonth());
+  let months=chartRange==='3m'?3:chartRange==='6m'?6:12;
+  if(chartRange==='max'){
+    if(!ausgaben.length)return [];
+    const oldest=new Date(ausgaben.reduce((a,b)=>a.date<b.date?a:b).date);
+    months=Math.max(1,(now.getFullYear()-oldest.getFullYear())*12+now.getMonth()-oldest.getMonth()+1);
+  }
+  return Array.from({length:months},(_,i)=>{
+    const d=new Date(now.getFullYear(),now.getMonth()-(months-1-i),1);
+    return chartPoint(d,MONATE[d.getMonth()].slice(0,3),getMonatAusgaben(d.getFullYear(),d.getMonth()),true);
+  });
 }
-
+function renderMainChart(){
+  const data=getMainChartData();
+  renderSvgChart('svgChartWrap',data,chartPeriod(data,chartRange),!['7d','1m'].includes(chartRange));
+}
 function renderJahresGrid(){
-  document.getElementById('jahresLabel').textContent = viewJahr;
-  const y = viewJahr;
-  const vm = viewMonat;
-  const maxMonat = Math.max(...Array.from({length:12}, (_, i) =>
-    getMonatAusgaben(y, i).reduce((a,b) => a+b.amount, 0)
-  ), 1);
-
-  document.getElementById('jahresGrid').innerHTML = Array.from({length:12}, (_, i) => {
-    const ents = getMonatAusgaben(y, i);
-    const sum = ents.reduce((a,b) => a+b.amount, 0);
-    const p   = ents.filter(e => e.kategorie==='privat').reduce((a,b)=>a+b.amount,0);
-    const f   = ents.filter(e => e.kategorie==='familie').reduce((a,b)=>a+b.amount,0);
-    const pct = Math.round((sum/maxMonat)*100);
-    const isActive = i === vm.getMonth() && y === vm.getFullYear();
-    return `<div class="monat-tile${isActive?' aktiv':''}" onclick="openMonatDetail(${y},${i})">
+  document.getElementById('jahresLabel').textContent=viewJahr;
+  const y=viewJahr,vm=viewMonat;
+  const months=Array.from({length:12},(_,i)=>statAmounts(getMonatAusgaben(y,i)));
+  const maxMonat=Math.max(1,...months.map(a=>a.total));
+  document.getElementById('jahresGrid').innerHTML=months.map(({total,privat,familie},i)=>{
+    const active=i===vm.getMonth()&&y===vm.getFullYear();
+    return `<button type="button" class="monat-tile${active?' aktiv':''}" onclick="openMonatDetail(${y},${i})" aria-label="${MONATE[i]} ${y}, ${fmt(total)}">
       <div class="mt-name">${MONATE[i].slice(0,3)}</div>
-      <div class="mt-val">${fmtShort(sum)}</div>
-      <div class="mt-sub"><span class="p">P ${fmtShort(p)}</span><span class="f">F ${fmtShort(f)}</span></div>
-      <div class="mt-bar"><div class="mt-bar-fill" style="width:${pct}%"></div></div>
-    </div>`;
+      <div class="mt-val">${fmt(total)}</div>
+      <div class="mt-sub"><span class="p">P ${fmt(privat)}</span><span class="f">F ${fmt(familie)}</span></div>
+      <div class="mt-bar"><span style="width:${privat/maxMonat*100}%;background:var(--blue)"></span><span style="width:${familie/maxMonat*100}%;background:var(--purple)"></span></div>
+    </button>`;
   }).join('');
 }
 
@@ -639,33 +665,19 @@ function renderJahresGrid(){
 function openMonatDetail(y, m){
   viewMonat = new Date(y, m, 1);
   showPage('monatdetail');
-  renderMonatDetail();
 }
 
 function renderMonatDetail(){
   const y = viewMonat.getFullYear(), m = viewMonat.getMonth();
   document.getElementById('detailLabel').textContent = MONATE[m] + ' ' + y;
 
-  const ents = getMonatAusgaben(y, m);
-  const g = ents.reduce((a,b) => a+b.amount, 0);
-  const p = ents.filter(e => e.kategorie==='privat').reduce((a,b)=>a+b.amount,0);
-  const f = ents.filter(e => e.kategorie==='familie').reduce((a,b)=>a+b.amount,0);
-  document.getElementById('detailGesamt').textContent = fmtShort(g);
-  document.getElementById('detailPrivat').textContent  = fmtShort(p);
-  document.getElementById('detailFamilie').textContent = fmtShort(f);
-
-  // Tages-Chart: every day of month
-  const daysInMonth = new Date(y, m+1, 0).getDate();
-  const dayData = Array.from({length:daysInMonth}, (_, i) => {
-    const day = i+1;
-    const de = ents.filter(e => new Date(e.date).getDate() === day);
-    return {
-      label: String(day),
-      privat:  de.filter(e => e.kategorie==='privat').reduce((a,b)=>a+b.amount,0),
-      familie: de.filter(e => e.kategorie==='familie').reduce((a,b)=>a+b.amount,0),
-    };
-  });
-  renderSvgChart('detailChartWrap', dayData);
+  const ents=getMonatAusgaben(y,m);
+  const {total,privat,familie}=statAmounts(ents);
+  document.getElementById('detailGesamt').textContent=fmt(total);
+  document.getElementById('detailPrivat').textContent=fmt(privat);
+  document.getElementById('detailFamilie').textContent=fmt(familie);
+  const dayData=dailyChartData(y,m);
+  renderSvgChart('detailChartWrap',dayData,chartPeriod(dayData,'1m'));
 
   // Entry list
   const sorted = ents.slice().sort((a,b) => new Date(b.date) - new Date(a.date));
@@ -894,12 +906,23 @@ document.getElementById('detailBack').addEventListener('click', () => {
 document.getElementById('rangeTabs').addEventListener('click', e => {
   const tab = e.target.closest('.range-tab');
   if(!tab) return;
-  document.querySelectorAll('.range-tab').forEach(t => t.classList.remove('active'));
-  tab.classList.add('active');
+  document.querySelectorAll('.range-tab').forEach(t => {t.classList.remove('active');t.setAttribute('aria-pressed','false');});
+  tab.classList.add('active');tab.setAttribute('aria-pressed','true');
   chartRange = tab.dataset.range;
   renderMainChart();
 });
 
+let statResizeTimer;
+window.addEventListener('resize',()=>{
+  clearTimeout(statResizeTimer);
+  statResizeTimer=setTimeout(()=>{
+    if(currentPage==='statistik')renderMainChart();
+    if(currentPage==='monatdetail'){
+      const data=dailyChartData(viewMonat.getFullYear(),viewMonat.getMonth());
+      renderSvgChart('detailChartWrap',data,chartPeriod(data,'1m'));
+    }
+  },120);
+});
 document.querySelectorAll('.nav-tab').forEach(tab => {
   tab.addEventListener('click', () => showPage(tab.dataset.page));
 });
