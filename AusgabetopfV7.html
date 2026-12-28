@@ -329,13 +329,15 @@ input::placeholder{color:#4a554e;}
     <button class="btn-danger" id="alleResetBtn">Alle Daten löschen</button>
   </div>
   <div style="text-align:center;margin-top:24px"><button class="btn-ghost" id="checkUpdate" style="font-size:12px;padding:8px 14px">Nach Updates suchen</button></div>
-  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.6</div>
+  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.7</div>
 </div>
 
 <div class="dialog-overlay" id="dialogOverlay">
   <div class="dialog-box">
     <h3>Alle Daten löschen?</h3>
-    <p>Alle Ausgaben und Resets werden unwiderruflich gelöscht. Der Topf wird auf €250 zurückgesetzt.</p>
+    <p>Alle bisherigen Einträge werden unwiderruflich gelöscht. Gib deinen neuen Startbetrag ein.</p>
+    <input id="startAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Startbetrag (€)" aria-label="Startbetrag in Euro" style="width:100%;background:#151918;border:1.5px solid #2e3830;color:#f0ece3;border-radius:10px;padding:11px 12px;font-size:16px;margin-bottom:10px">
+    <input id="startNote" type="text" maxlength="250" placeholder="Notiz (optional)" aria-label="Notiz zum Startbetrag" style="width:100%;background:#151918;border:1.5px solid #2e3830;color:#f0ece3;border-radius:10px;padding:11px 12px;font-size:16px;margin-bottom:16px"><p style="display:none"></p>
     <div class="dialog-btns">
       <button class="dialog-cancel" id="dialogCancel">Abbrechen</button>
       <button class="dialog-confirm" id="dialogConfirm">Löschen</button>
@@ -760,7 +762,7 @@ function renderMonatDetail(){
 // ── VERLAUF PAGE ────────────────────────────────────────────
 function renderVerlauf(){
   renderOffeneErstattungen();
-  const eintraege = state.entries.filter(e => e.type==='ausgabe'||e.type==='reset').slice().reverse();
+  const eintraege = state.entries.filter(e => e.type==='ausgabe'||e.type==='reset'||e.type==='start').slice().reverse();
   if(!eintraege.length){
     document.getElementById('entries').innerHTML = '<div class="empty-msg">Noch keine Einträge.</div>';
     return;
@@ -770,6 +772,9 @@ function renderVerlauf(){
     const d = new Date(e.date);
     const ds = d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}) + ' · ' +
                d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    if(e.type === 'start'){
+      return `<div class="entry"><div class="entry-left"><div class="entry-title"><span>Startbetrag</span></div><div class="entry-meta">${ds}${e.note ? ' · '+escapeText(e.note) : ''}</div></div><div style="display:flex;align-items:center;gap:6px"><div class="entry-amt" style="color:var(--green-light)">${fmt(e.amount)}</div><button onclick="editEntry(${idx})" aria-label="Startbetrag bearbeiten" style="background:none;border:none;color:#6b746e;font-size:14px;cursor:pointer;padding:0">✏️</button></div></div>`;
+    }
     if(e.type === 'reset'){
       const signedDiff = Number.isFinite(e.diff) ? (e.diff<0?'−':'+') + fmt(Math.abs(e.diff)) : '—';
       const diffStr = Number.isFinite(e.diff) ? ' (' + signedDiff + ')' : '';
@@ -823,7 +828,7 @@ function resetDifference(idx){
   if(Number.isFinite(e.diff)) return e.diff;
   let balance=DEFAULT_LIMIT;
   for(const item of state.entries.slice(0,idx)){
-    if(item.type==='reset') balance=item.amount;
+    if(item.type==='reset'||item.type==='start') balance=item.amount;
     else if(item.type==='ausgabe' && istTopfKarte(item)) balance-=item.amount;
   }
   return e.amount-balance;
@@ -834,7 +839,7 @@ function applyBalanceChange(idx,delta){
   else state.current+=delta;
 }
 function refreshLastLimit(){
-  const last=state.entries.slice().reverse().find(e=>e.type==='reset');
+  const last=state.entries.slice().reverse().find(e=>e.type==='reset'||e.type==='start');
   state.lastLimit=last?last.amount:DEFAULT_LIMIT;
 }
 
@@ -849,8 +854,8 @@ function setEditKat(k){
 function editEntry(idx){
   editIdx = idx;
   const e = state.entries[idx];
-  const reset = e.type==='reset';
-  document.getElementById('editTitle').textContent = reset ? 'Reset bearbeiten' : 'Eintrag bearbeiten';
+  const reset = e.type==='reset'||e.type==='start';
+  document.getElementById('editTitle').textContent = e.type==='start' ? 'Startbetrag bearbeiten' : reset ? 'Reset bearbeiten' : 'Eintrag bearbeiten';
   document.getElementById('editCategoryRow').style.display = reset ? 'none' : 'flex';
   document.getElementById('editPaymentRow').style.display = reset ? 'none' : '';
   editKat = e.kategorie || 'privat';
@@ -882,8 +887,11 @@ document.getElementById('editCancel').addEventListener('click', () => {
 });
 document.getElementById('editSave').addEventListener('click', () => {
   const val = parseFloat(document.getElementById('editBetrag').value);
-  if(isNaN(val) || val <= 0){ showToast('Bitte gültigen Betrag eingeben'); return; }
   const e = state.entries[editIdx];
+  if(!Number.isFinite(val) || val < 0 || (val===0 && e.type!=='start')){ showToast('Bitte gültigen Betrag eingeben'); return; }
+  if(e.type==='start'){
+    applyBalanceChange(editIdx,val-e.amount); e.amount=val; e.note=document.getElementById('editNotiz').value.trim(); refreshLastLimit(); save(); renderTopf(); renderVerlauf(); document.getElementById('editOverlay').classList.remove('show'); showToast('Startbetrag aktualisiert'); return;
+  }
   if(e.type==='reset'){
     const delta=val-e.amount;
     applyBalanceChange(editIdx,delta);
@@ -1042,10 +1050,14 @@ document.getElementById('backupCopy').addEventListener('click', async () => {
 });
 function parseBackup(text){
   const p = JSON.parse(text);
-  if(!p || !Number.isFinite(p.current) || !Number.isFinite(p.lastLimit) || p.lastLimit<=0 || !Array.isArray(p.entries)) throw Error('Ungültige Sicherung');
+  if(!p || !Number.isFinite(p.current) || !Number.isFinite(p.lastLimit) || p.lastLimit<0 || !Array.isArray(p.entries)) throw Error('Ungültige Sicherung');
   const entries = p.entries.map(e => {
-    if(!e || !['ausgabe','reset'].includes(e.type) || !Number.isFinite(e.amount) || e.amount<=0 ||
+    if(!e || !['ausgabe','reset','start'].includes(e.type) || !Number.isFinite(e.amount) || e.amount<0 || (e.amount===0 && e.type!=='start') ||
        typeof e.date!=='string' || !Number.isFinite(Date.parse(e.date))) throw Error('Ungültiger Eintrag');
+    if(e.type==='start'){
+      if(e.note!==undefined && typeof e.note!=='string') throw Error('Ungültige Startnotiz');
+      return {type:'start',amount:e.amount,date:e.date,note:e.note||''};
+    }
     if(e.type==='reset'){
       if(e.diff!==undefined && !Number.isFinite(e.diff)) throw Error('Ungültiger Reset');
       if(e.note!==undefined && typeof e.note!=='string') throw Error('Ungültige Reset-Notiz');
@@ -1074,14 +1086,19 @@ document.getElementById('backupFile').addEventListener('change', async e => {
 });
 
 document.getElementById('alleResetBtn').addEventListener('click', () => {
+  document.getElementById('startAmount').value=''; document.getElementById('startNote').value='';
   document.getElementById('dialogOverlay').classList.add('show');
 });
 document.getElementById('dialogCancel').addEventListener('click', () => {
   document.getElementById('dialogOverlay').classList.remove('show');
 });
 document.getElementById('dialogConfirm').addEventListener('click', () => {
+  const field=document.getElementById('startAmount');
+  const amount=Number(field.value);
+  if(!field.value.trim() || !Number.isFinite(amount) || amount<0){showToast('Bitte Startbetrag eingeben');return;}
+  const note=document.getElementById('startNote').value.trim();
   document.getElementById('dialogOverlay').classList.remove('show');
-  state = {current:DEFAULT_LIMIT, lastLimit:DEFAULT_LIMIT, entries:[]};
+  state = {current:amount,lastLimit:amount,entries:[{type:'start',amount,note,date:new Date().toISOString()}]};
   save();
   renderTopf();
   renderVerlauf();
