@@ -330,7 +330,7 @@ input::placeholder{color:#4a554e;}
     <button class="btn-danger" id="alleResetBtn">Alle Daten löschen</button>
   </div>
   <div style="text-align:center;margin-top:24px"><button class="btn-ghost" id="checkUpdate" style="font-size:12px;padding:8px 14px">Nach Updates suchen</button></div>
-  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.8</div>
+  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.9</div>
 </div>
 
 <div class="dialog-overlay" id="dialogOverlay">
@@ -786,7 +786,7 @@ function renderVerlauf(){
   }
   document.getElementById('entries').innerHTML = eintraege.map(e => {
     const idx = state.entries.indexOf(e);
-    const balanceLine=Number.isFinite(balances[idx]) ? `<div class="entry-balance">Topfstand: ${fmt(Math.round(balances[idx]*100)/100)}</div>` : "";
+    const balanceLine=Number.isFinite(balances[idx]) ? `<div class="entry-balance">Neuer Topfstand: ${fmt(Math.round(balances[idx]*100)/100)}</div>` : "";
     const d = new Date(e.date);
     const ds = d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}) + ' · ' +
                d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -795,15 +795,14 @@ function renderVerlauf(){
     }
     if(e.type === 'reset'){
       const signedDiff = Number.isFinite(e.diff) ? (e.diff<0?'−':'+') + fmt(Math.abs(e.diff)) : '—';
-      const diffStr = Number.isFinite(e.diff) ? ' (' + signedDiff + ')' : '';
+      const resetTitle = Number.isFinite(e.diff) ? 'Aufgefüllt von '+fmt(Math.round((e.amount-e.diff)*100)/100)+' auf '+fmt(e.amount) : 'Aufgefüllt auf '+fmt(e.amount);
       return `<div class="entry">
         <div class="entry-left">
-          <div class="entry-title"><span>Aufgefüllt auf ${fmt(e.amount)}${diffStr}</span><span class="entry-kat" style="background:#1a3a2d;color:#5e9474;">↺ Reset</span></div>
+          <div class="entry-title"><span>${resetTitle}</span><span class="entry-kat" style="background:#1a3a2d;color:#5e9474;">↺ Reset</span></div>
           <div class="entry-meta">${ds}${e.note ? ` · ${escapeText(e.note)}` : ""}</div>
-          ${balanceLine}
         </div>
         <div style="display:flex;align-items:center;gap:6px">
-          <div class="entry-amt" style="color:var(--green-light)">${signedDiff}</div>
+          <div class="entry-amt" style="color:${e.diff<0?'var(--red)':'var(--green-light)'}">${signedDiff}</div>
           <button onclick="editEntry(${idx})" aria-label="Reset bearbeiten" style="background:none;border:none;color:#6b746e;font-size:14px;cursor:pointer;padding:0">✏️</button>
           <button onclick="deleteEntry(${idx})" style="background:none;border:none;color:#6b746e;font-size:16px;cursor:pointer;padding:0 0 0 4px">🗑</button>
         </div>
