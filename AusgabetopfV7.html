@@ -330,7 +330,7 @@ input::placeholder{color:#4a554e;}
     <button class="btn-danger" id="alleResetBtn">Alle Daten löschen</button>
   </div>
   <div style="text-align:center;margin-top:24px"><button class="btn-ghost" id="checkUpdate" style="font-size:12px;padding:8px 14px">Nach Updates suchen</button></div>
-  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.9</div>
+  <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:10px" aria-label="Versionsstand">Ausgabetopf · V7.3.10</div>
 </div>
 
 <div class="dialog-overlay" id="dialogOverlay">
@@ -396,6 +396,8 @@ let chartRange = '1m';
 let currentPage = 'home';
 
 function fmt(n){ return '€' + Math.abs(n).toFixed(2).replace('.',','); }
+function roundMoney(n){ return Math.round(n*100)/100; }
+function fmtBalance(n){ const amount=roundMoney(n); return (amount<0?'−':'')+fmt(amount); }
 function fmtShort(n){ return '€' + Math.abs(n).toFixed(0); }
 function zahlart(e){ return ['bar','andere-karte'].includes(e.zahlungsart) ? e.zahlungsart : 'karte'; }
 function istTopfKarte(e){ return zahlart(e) === 'karte'; }
@@ -786,7 +788,7 @@ function renderVerlauf(){
   }
   document.getElementById('entries').innerHTML = eintraege.map(e => {
     const idx = state.entries.indexOf(e);
-    const balanceLine=Number.isFinite(balances[idx]) ? `<div class="entry-balance">Neuer Topfstand: ${fmt(Math.round(balances[idx]*100)/100)}</div>` : "";
+    const balanceLine=Number.isFinite(balances[idx]) ? `<div class="entry-balance">Neuer Topfstand: ${fmtBalance(balances[idx])}</div>` : "";
     const d = new Date(e.date);
     const ds = d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}) + ' · ' +
                d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -795,7 +797,7 @@ function renderVerlauf(){
     }
     if(e.type === 'reset'){
       const signedDiff = Number.isFinite(e.diff) ? (e.diff<0?'−':'+') + fmt(Math.abs(e.diff)) : '—';
-      const resetTitle = Number.isFinite(e.diff) ? 'Aufgefüllt von '+fmt(Math.round((e.amount-e.diff)*100)/100)+' auf '+fmt(e.amount) : 'Aufgefüllt auf '+fmt(e.amount);
+      const resetTitle = Number.isFinite(e.diff) ? 'Aufgefüllt von '+fmtBalance(e.amount-e.diff)+' auf '+fmt(e.amount) : 'Aufgefüllt auf '+fmt(e.amount);
       return `<div class="entry">
         <div class="entry-left">
           <div class="entry-title"><span>${resetTitle}</span><span class="entry-kat" style="background:#1a3a2d;color:#5e9474;">↺ Reset</span></div>
@@ -852,10 +854,20 @@ function resetDifference(idx){
   }
   return e.amount-balance;
 }
+function canApplyBalanceChange(idx,delta){
+  // Within a reset period, card expenses can only reduce the balance.
+  // The balance just before the next reset (or today's balance) is its minimum.
+  // Non-reducing changes also let users repair existing legacy overdrafts.
+  if(delta>=0) return true;
+  const next=state.entries.findIndex((e,i)=>i>idx && e.type==='reset');
+  const endBalance=next>=0 ? state.entries[next].amount-resetDifference(next) : state.current;
+  if(roundMoney(endBalance+delta)<0){ showToast('Nicht genug im Topf!'); return false; }
+  return true;
+}
 function applyBalanceChange(idx,delta){
   const next=state.entries.findIndex((e,i)=>i>idx && e.type==='reset');
-  if(next>=0) state.entries[next].diff=resetDifference(next)-delta;
-  else state.current+=delta;
+  if(next>=0) state.entries[next].diff=roundMoney(resetDifference(next)-delta);
+  else state.current=roundMoney(state.current+delta);
 }
 function refreshLastLimit(){
   const last=state.entries.slice().reverse().find(e=>e.type==='reset'||e.type==='start');
@@ -909,12 +921,14 @@ document.getElementById('editSave').addEventListener('click', () => {
   const e = state.entries[editIdx];
   if(!Number.isFinite(val) || val < 0 || (val===0 && e.type!=='start')){ showToast('Bitte gültigen Betrag eingeben'); return; }
   if(e.type==='start'){
+    if(!canApplyBalanceChange(editIdx,val-e.amount)) return;
     applyBalanceChange(editIdx,val-e.amount); e.amount=val; e.note=document.getElementById('editNotiz').value.trim(); refreshLastLimit(); save(); renderTopf(); renderVerlauf(); document.getElementById('editOverlay').classList.remove('show'); showToast('Startbetrag aktualisiert'); return;
   }
   if(e.type==='reset'){
     const delta=val-e.amount;
+    if(!canApplyBalanceChange(editIdx,delta)) return;
     applyBalanceChange(editIdx,delta);
-    e.diff=resetDifference(editIdx)+delta;
+    e.diff=roundMoney(resetDifference(editIdx)+delta);
     e.amount=val;
     e.note=document.getElementById('editNotiz').value.trim();
     refreshLastLimit();
@@ -922,7 +936,9 @@ document.getElementById('editSave').addEventListener('click', () => {
     document.getElementById('editOverlay').classList.remove('show');
     showToast('Reset aktualisiert'); return;
   }
-  applyBalanceChange(editIdx,(istTopfKarte(e) ? e.amount : 0) - (editZahlart==='karte' ? val : 0));
+  const delta=(istTopfKarte(e) ? e.amount : 0) - (editZahlart==='karte' ? val : 0);
+  if(!canApplyBalanceChange(editIdx,delta)) return;
+  applyBalanceChange(editIdx,delta);
   e.zahlungsart = editZahlart;
   if(e.kategorie !== editKat) e.erstattet = false;
   e.amount = val;
@@ -938,7 +954,11 @@ document.getElementById('deleteCancel').addEventListener('click', () => {
 });
 document.getElementById('deleteConfirm').addEventListener('click', () => {
   const e = state.entries[deleteIdx];
-  if(e.type==='reset') applyBalanceChange(deleteIdx,-resetDifference(deleteIdx));
+  if(e.type==='reset'){
+    const delta=-resetDifference(deleteIdx);
+    if(!canApplyBalanceChange(deleteIdx,delta)) return;
+    applyBalanceChange(deleteIdx,delta);
+  }
   else if(e.type==='ausgabe' && istTopfKarte(e)) applyBalanceChange(deleteIdx,e.amount);
   state.entries.splice(deleteIdx, 1);
   if(e.type==='reset') refreshLastLimit();
@@ -965,10 +985,10 @@ function showPage(name){
 // ── EVENTS ──────────────────────────────────────────────────
 document.getElementById('ausgabeBtn').addEventListener('click', () => {
   const val = parseFloat(document.getElementById('ausgabeInput').value);
-  if(isNaN(val) || val <= 0){ showToast('Bitte Betrag eingeben'); return; }
+  if(!Number.isFinite(val) || val <= 0){ showToast('Bitte Betrag eingeben'); return; }
   const topfKarte = aktuelleZahlart === 'karte';
-  if(topfKarte && val > state.current){ showToast('Nicht genug im Topf!'); return; }
-  if(topfKarte) state.current -= val;
+  if(topfKarte && roundMoney(state.current-val)<0){ showToast('Nicht genug im Topf!'); return; }
+  if(topfKarte) state.current=roundMoney(state.current-val);
   state.entries.push({type:'ausgabe', amount:val, note:document.getElementById('ausgabeNotiz').value.trim(), kategorie:aktuelleKat, zahlungsart:aktuelleZahlart, date:new Date().toISOString()});
   document.getElementById('ausgabeInput').value = '';
   document.getElementById('ausgabeNotiz').value = '';
